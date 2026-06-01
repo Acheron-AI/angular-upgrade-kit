@@ -1,0 +1,27 @@
+{
+  "hooks": {
+    "SessionStart": ["node hooks/session-start.js"],
+    "SessionStop": ["node hooks/session-stop.js"],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": ["node hooks/pre-bash-guard.js"]
+      },
+      {
+        "matcher": "Edit|MultiEdit|Write",
+        "hooks": ["node hooks/pre-edit-guard.js"]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": ["node hooks/post-bash-gate.js"]
+      },
+      {
+        "matcher": "Edit|MultiEdit|Write",
+        "hooks": ["node hooks/post-edit-typecheck.js"]
+      }
+    ],
+    "SubagentSpawn": ["node hooks/subagent-log.js"]
+  }
+}

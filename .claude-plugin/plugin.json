@@ -1,0 +1,52 @@
+{
+  "name": "angular-upgrade-kit",
+  "version": "1.0.0",
+  "description": "AI Agent Teams for upgrading Angular apps across ANY major version (v2→v21+). 8 specialized agents, 19 version reference files, deterministic hooks, and MCP integrations.",
+  "author": {
+    "name": "Tenshkumar K",
+    "email": "tenshkumar.k@acheron-tech.com"
+  },
+  "organization": "Acheron Software Consultancy Pvt. Ltd.",
+  "homepage": "https://github.com/Acheron-AI/angular-upgrade-kit",
+  "repository": "https://github.com/Acheron-AI/angular-upgrade-kit",
+  "license": "MIT",
+  "keywords": [
+    "angular",
+    "upgrade",
+    "migration",
+    "agent-teams",
+    "claude-code",
+    "frontend",
+    "ng-update",
+    "breaking-changes",
+    "material-mdc",
+    "rxjs"
+  ],
+  "skills": [
+    "skills/angular-upgrade-kit",
+    "skills/material-mdc",
+    "skills/rxjs7"
+  ],
+  "agents": [
+    "agents/planner.md",
+    "agents/scout.md",
+    "agents/upgrader.md",
+    "agents/builder.md",
+    "agents/fixer.md",
+    "agents/test-runner.md",
+    "agents/ui-tester.md",
+    "agents/verifier.md"
+  ],
+  "commands": [
+    "commands/upgrade-plan.md",
+    "commands/upgrade-to.md",
+    "commands/upgrade-mdc.md",
+    "commands/upgrade-fix.md",
+    "commands/upgrade-status.md",
+    "commands/upgrade-verify.md",
+    "commands/upgrade-controlflow.md",
+    "commands/test-ui.md"
+  ],
+  "hooks": "hooks/",
+  "minClaudeCodeVersion": "1.0.0"
+}

@@ -1,0 +1,22 @@
+{
+  "name": "acheron-angular-marketplace",
+  "description": "Acheron Software Consultancy — Claude Code plugins for Angular development",
+  "owner": {
+    "name": "Acheron Software Consultancy Pvt. Ltd.",
+    "email": "tenshkumar.k@acheron-tech.com"
+  },
+  "plugins": [
+    {
+      "name": "angular-upgrade-kit",
+      "description": "AI Agent Teams for upgrading Angular apps across major versions (v2→v21+). 8 specialized agents, 18 version reference files, deterministic hooks, MCP integrations.",
+      "source": "./",
+      "category": "angular",
+      "tags": [
+        "angular",
+        "upgrade",
+        "migration",
+        "agent-teams"
+      ]
+    }
+  ]
+}

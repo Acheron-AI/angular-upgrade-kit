@@ -1,0 +1,70 @@
+name: Validate Plugin
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    name: Validate JSON & Hooks
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Validate JSON files
+        run: |
+          echo "Validating JSON files..."
+          for f in .claude-plugin/plugin.json .claude-plugin/marketplace.json mcp.json settings.json schemas/upgrade-state.schema.json examples/sample-upgrade-state.json; do
+            echo "  ✓ $f"
+            node -e "JSON.parse(require('fs').readFileSync('$f','utf8'))"
+          done
+          echo "All JSON files are valid."
+
+      - name: Check hook syntax
+        run: |
+          echo "Checking hook syntax..."
+          for f in hooks/*.js; do
+            echo "  ✓ $f"
+            node --check "$f"
+          done
+          echo "All hooks pass syntax check."
+
+      - name: Verify plugin structure
+        run: |
+          echo "Verifying plugin structure..."
+          # Check required directories exist
+          for dir in agents commands hooks skills schemas scripts docs examples; do
+            if [ ! -d "$dir" ]; then
+              echo "  ✗ Missing directory: $dir"
+              exit 1
+            fi
+            echo "  ✓ $dir/"
+          done
+          # Check required files exist
+          for f in README.md LICENSE CONTRIBUTING.md SECURITY.md CHANGELOG.md .claude-plugin/plugin.json; do
+            if [ ! -f "$f" ]; then
+              echo "  ✗ Missing file: $f"
+              exit 1
+            fi
+            echo "  ✓ $f"
+          done
+          echo "Plugin structure is valid."
+
+      - name: Count components
+        run: |
+          echo "=== Plugin Component Summary ==="
+          echo "Agents:     $(ls agents/*.md 2>/dev/null | wc -l)"
+          echo "Commands:   $(ls commands/*.md 2>/dev/null | wc -l)"
+          echo "Hooks:      $(ls hooks/*.js 2>/dev/null | wc -l)"
+          echo "Skills:     $(ls -d skills/*/ 2>/dev/null | wc -l)"
+          echo "References: $(ls skills/angular-upgrade-kit/references/*.md 2>/dev/null | wc -l)"
+          echo "Docs:       $(ls docs/*.md 2>/dev/null | wc -l)"

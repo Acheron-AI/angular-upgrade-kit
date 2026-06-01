@@ -1,0 +1,76 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Angular Upgrade State",
+  "description": "Tracks upgrade progress for an Angular project managed by the Angular Upgrade Kit plugin",
+  "type": "object",
+  "required": ["projectName", "current", "target"],
+  "properties": {
+    "projectName": {
+      "type": "string",
+      "description": "Name from package.json"
+    },
+    "current": {
+      "type": ["string", "integer"],
+      "description": "Current Angular major version (e.g., '16' or 16)"
+    },
+    "target": {
+      "type": ["string", "integer"],
+      "description": "Target Angular major version (e.g., '21' or 21)"
+    },
+    "era": {
+      "type": "integer",
+      "enum": [1, 2, 3],
+      "description": "1 = Pre-CLI (v2-v5), 2 = Early CLI (v6-v11), 3 = Modern (v12+)"
+    },
+    "steps": {
+      "type": "object",
+      "description": "Step progress keyed by version transition (e.g., 'v16-to-v17')",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["pending", "in-progress", "completed", "failed"]
+          },
+          "startedAt": { "type": "string", "format": "date-time" },
+          "completedAt": { "type": "string", "format": "date-time" },
+          "commitSha": { "type": "string" },
+          "buildPassed": { "type": "boolean" },
+          "testsPassed": { "type": "boolean" },
+          "testsPassRate": { "type": "number" },
+          "bundleSize": { "type": "string" }
+        }
+      }
+    },
+    "baseline": {
+      "type": "object",
+      "description": "Baseline measurements from the start of the upgrade journey",
+      "properties": {
+        "testCount": { "type": "integer" },
+        "bundleSize": { "type": "string" },
+        "componentCount": { "type": "integer" },
+        "serviceCount": { "type": "integer" },
+        "moduleCount": { "type": "integer" },
+        "nodeVersion": { "type": "string" },
+        "typescriptVersion": { "type": "string" }
+      }
+    },
+    "blockers": {
+      "type": "array",
+      "description": "Active blockers preventing upgrade progress",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "error": { "type": "string" },
+          "message": { "type": "string" },
+          "timestamp": { "type": "string", "format": "date-time" },
+          "resolved": { "type": "boolean" }
+        }
+      }
+    },
+    "lastSessionEnd": { "type": "string", "format": "date-time" },
+    "lastBranch": { "type": "string" },
+    "lastCommit": { "type": "string" }
+  }
+}

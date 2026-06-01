@@ -1,0 +1,62 @@
+{
+  "projectName": "my-angular-app",
+  "current": "9",
+  "target": 21,
+  "era": 2,
+  "steps": {
+    "v9-to-v10": {
+      "status": "completed",
+      "startedAt": "2026-03-15T10:00:00Z",
+      "completedAt": "2026-03-15T11:30:00Z",
+      "commitSha": "abc1234",
+      "buildPassed": true,
+      "testsPassed": true,
+      "testsPassRate": 100,
+      "bundleSize": "4.2MB"
+    },
+    "v10-to-v11": {
+      "status": "completed",
+      "startedAt": "2026-03-15T12:00:00Z",
+      "completedAt": "2026-03-15T13:15:00Z",
+      "commitSha": "def5678",
+      "buildPassed": true,
+      "testsPassed": true,
+      "testsPassRate": 98.5,
+      "bundleSize": "4.1MB"
+    },
+    "v11-to-v12": {
+      "status": "in-progress",
+      "startedAt": "2026-03-15T14:00:00Z"
+    },
+    "v12-to-v13": { "status": "pending" },
+    "v13-to-v14": { "status": "pending" },
+    "v14-to-v15": { "status": "pending" },
+    "v15-to-v16": { "status": "pending" },
+    "v16-to-v17": { "status": "pending" },
+    "v17-to-v18": { "status": "pending" },
+    "v18-to-v19": { "status": "pending" },
+    "v19-to-v20": { "status": "pending" },
+    "v20-to-v21": { "status": "pending" }
+  },
+  "baseline": {
+    "testCount": 245,
+    "bundleSize": "4.5MB",
+    "componentCount": 87,
+    "serviceCount": 32,
+    "moduleCount": 14,
+    "nodeVersion": "12.22.12",
+    "typescriptVersion": "3.6.5"
+  },
+  "blockers": [
+    {
+      "id": 1710500000000,
+      "error": "ng build failed (exit 1)",
+      "message": "ERROR: Module not found: Error: Can't resolve '@angular/material/legacy-table'",
+      "timestamp": "2026-03-15T14:30:00Z",
+      "resolved": false
+    }
+  ],
+  "lastSessionEnd": "2026-03-15T15:00:00Z",
+  "lastBranch": "upgrade/v11-to-v12",
+  "lastCommit": "ghi9012"
+}

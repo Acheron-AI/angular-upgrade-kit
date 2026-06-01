@@ -1,0 +1,14 @@
+node_modules/
+upgrade/logs/
+upgrade/reports/
+logs/
+*.local.json
+.DS_Store
+Thumbs.db
+*.log
+scripts/node_modules/
+scripts/package.json
+scripts/package-lock.json
+scripts/*.docx
+scripts/linkedin-*.md
+scripts/generate-blog-docx.js
