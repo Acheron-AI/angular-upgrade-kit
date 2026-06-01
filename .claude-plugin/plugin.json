@@ -1,7 +1,7 @@
 {
   "name": "angular-upgrade-kit",
   "version": "1.0.0",
-  "description": "AI Agent Teams for upgrading Angular apps across ANY major version (v2→v21+). 8 specialized agents, 19 version reference files, deterministic hooks, and MCP integrations.",
+  "description": "AI Agent Teams for upgrading Angular apps across ANY major version (v2→v21+). 8 specialized agents, 18 version reference files, deterministic hooks, and MCP integrations.",
   "author": {
     "name": "Tenshkumar K",
     "email": "tenshkumar.k@acheron-tech.com"

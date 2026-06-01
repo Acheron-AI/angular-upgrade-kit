@@ -29,8 +29,8 @@
 ---
 
 <p align="center">
-  <!-- Replace with your recorded demo GIF -->
-  <img src="docs/assets/demo.gif" alt="Angular Upgrade Kit Demo" width="800" />
+  <!-- Replace with your recorded intro GIF -->
+  <img src="docs/assets/intro.gif" alt="Angular Upgrade Kit Intro" width="800" />
 </p>
 
 ---
@@ -309,7 +309,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
       <strong>Tenshkumar K</strong><br/>
       <sub>Creator & Maintainer</sub><br/>
       <a href="https://www.linkedin.com/in/tenshkumar-k/">LinkedIn</a> •
-      <a href="https://github.com/Acheron-AI">GitHub</a>
+      <a href="https://github.com/TENSHKUMAR-KKT-2004">GitHub</a>
     </td>
   </tr>
 </table>
