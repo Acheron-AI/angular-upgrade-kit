@@ -150,15 +150,29 @@ Era 1: Pre-CLI (v2→v5)          Era 2: Early CLI (v6→v11)        Era 3: Mode
 
 ## 📦 Installation
 
-### Method 1: Claude Code Plugin (Recommended)
+### Method 1: Direct Install from GitHub (Recommended)
 
 ```bash
-# Add the Acheron marketplace and install
-/plugin marketplace add https://github.com/Acheron-AI/angular-upgrade-kit
-/plugin install angular-upgrade-kit
+# Install directly — no marketplace registration needed
+claude plugin install https://github.com/Acheron-AI/angular-upgrade-kit
 ```
 
-### Method 2: Interactive Install Script
+### Method 2: Self-Hosted Marketplace
+
+```bash
+# Register as a custom marketplace, then install
+/plugin marketplace add Acheron-AI/angular-upgrade-kit
+/plugin install angular-upgrade-kit@angular-upgrade-kit
+```
+
+### Method 3: Load for a Single Session
+
+```bash
+# Try it out without permanent installation
+claude --plugin-url https://github.com/Acheron-AI/angular-upgrade-kit
+```
+
+### Method 4: Clone & Install Locally
 
 ```bash
 git clone https://github.com/Acheron-AI/angular-upgrade-kit.git
@@ -166,16 +180,17 @@ cd angular-upgrade-kit
 node scripts/install.js
 ```
 
-### Method 3: Direct Plugin Directory
+### Method 5: Direct Plugin Directory
 
 ```bash
 git clone https://github.com/Acheron-AI/angular-upgrade-kit.git
 claude --plugin-dir ./angular-upgrade-kit
 ```
 
-### Method 4: Manual Copy
+### Method 6: Manual Copy
 
 Copy `agents/`, `commands/`, `hooks/`, `skills/` into your project's `.claude/` directory. Merge `settings.json` and `mcp.json`.
+
 
 ---
 

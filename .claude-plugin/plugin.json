@@ -1,12 +1,13 @@
 {
   "name": "angular-upgrade-kit",
+  "displayName": "Angular Upgrade Kit",
   "version": "1.0.0",
   "description": "AI Agent Teams for upgrading Angular apps across ANY major version (v2→v21+). 8 specialized agents, 18 version reference files, deterministic hooks, and MCP integrations.",
   "author": {
     "name": "Tenshkumar K",
-    "email": "tenshkumar.k@acheron-tech.com"
+    "email": "tenshkumar.k@acheron-tech.com",
+    "url": "https://github.com/tenshkumar-k"
   },
-  "organization": "Acheron Software Consultancy Pvt. Ltd.",
   "homepage": "https://github.com/Acheron-AI/angular-upgrade-kit",
   "repository": "https://github.com/Acheron-AI/angular-upgrade-kit",
   "license": "MIT",
@@ -47,6 +48,5 @@
     "commands/upgrade-controlflow.md",
     "commands/test-ui.md"
   ],
-  "hooks": "hooks/",
-  "minClaudeCodeVersion": "1.0.0"
+  "hooks": "hooks/"
 }
