@@ -1,3 +1,7 @@
+---
+description: Show the current Angular upgrade progress
+---
+
 Show the current Angular upgrade progress.
 
 1. Read `package.json` → extract project name and actual @angular/core version

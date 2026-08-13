@@ -1,3 +1,7 @@
+---
+description: Orchestrate a full Angular version upgrade to the specified version using Agent Teams
+---
+
 Orchestrate a full Angular version upgrade to v$ARGUMENTS using Agent Teams.
 
 Read `package.json` to get the project name and current Angular version.

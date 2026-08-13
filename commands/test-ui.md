@@ -1,3 +1,7 @@
+---
+description: Run a Playwright browser smoke test on the current app
+---
+
 Run a Playwright browser smoke test on the current app.
 
 This is ON-DEMAND — not part of the automatic upgrade pipeline.

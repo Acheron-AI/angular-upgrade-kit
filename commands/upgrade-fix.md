@@ -1,3 +1,7 @@
+---
+description: Re-run the build-fix-verify cycle for the current upgrade step
+---
+
 Re-run the build-fix-verify cycle for the current upgrade step.
 
 Use this after /upgrade-to stopped at NO-GO and you have done some manual fixes.

@@ -22,31 +22,5 @@
     "breaking-changes",
     "material-mdc",
     "rxjs"
-  ],
-  "skills": [
-    "skills/angular-upgrade-kit",
-    "skills/material-mdc",
-    "skills/rxjs7"
-  ],
-  "agents": [
-    "agents/planner.md",
-    "agents/scout.md",
-    "agents/upgrader.md",
-    "agents/builder.md",
-    "agents/fixer.md",
-    "agents/test-runner.md",
-    "agents/ui-tester.md",
-    "agents/verifier.md"
-  ],
-  "commands": [
-    "commands/upgrade-plan.md",
-    "commands/upgrade-to.md",
-    "commands/upgrade-mdc.md",
-    "commands/upgrade-fix.md",
-    "commands/upgrade-status.md",
-    "commands/upgrade-verify.md",
-    "commands/upgrade-controlflow.md",
-    "commands/test-ui.md"
-  ],
-  "hooks": "hooks/"
+  ]
 }

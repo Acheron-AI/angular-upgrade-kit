@@ -1,3 +1,7 @@
+---
+description: Execute the Angular 15 Material MDC upgrade using Agent Teams with 4 parallel workers
+---
+
 Execute the Angular 15 Material MDC upgrade using Agent Teams with 4 parallel workers.
 
 Read `package.json` to get the project name and verify current Angular version is 14.

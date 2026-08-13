@@ -1,3 +1,7 @@
+---
+description: Generate a complete upgrade roadmap from the current Angular version to the latest
+---
+
 Generate a complete upgrade roadmap from the current Angular version to the latest.
 
 Read `package.json` to detect the current Angular version.

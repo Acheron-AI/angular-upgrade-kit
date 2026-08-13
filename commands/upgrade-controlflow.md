@@ -1,3 +1,7 @@
+---
+description: Execute the Angular 17 control flow migration converting structural directives to built-in control flow
+---
+
 Execute the Angular 17 control flow migration after the core v17 upgrade.
 
 This runs the automatic migration schematic that converts *ngIf, *ngFor, *ngSwitch to the new @if, @for, @switch syntax.
