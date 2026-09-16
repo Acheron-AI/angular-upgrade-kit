@@ -1,0 +1,22 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "angular-upgrade-kit",
+  "version": "1.0.0",
+  "description": "AI Agent Teams for upgrading Angular apps across ANY major version (v2 to v21+). 8 specialized agents, 18 version reference files, deterministic hooks, and MCP integrations.",
+  "author": {
+    "name": "Acheron Software Consultancy Pvt. Ltd.",
+    "url": "https://github.com/Acheron-AI"
+  },
+  "homepage": "https://github.com/Acheron-AI/angular-upgrade-kit",
+  "repository": "https://github.com/Acheron-AI/angular-upgrade-kit",
+  "license": "MIT",
+  "keywords": [
+    "angular",
+    "upgrade",
+    "migration",
+    "agent-teams",
+    "frontend",
+    "ng-update",
+    "breaking-changes"
+  ]
+}
