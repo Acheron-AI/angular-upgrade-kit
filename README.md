@@ -211,7 +211,7 @@ Full Node / TypeScript / RxJS ranges for every minor: **[compatibility.md](skill
 
 ```
 angular-upgrade-kit/
-├── .claude-plugin/          # plugin.json + marketplace.json
+├── .claude-plugin/          # plugin.json, marketplace.json, icon.png
 ├── .mcp.json                # Angular CLI MCP server (read-only)
 ├── agents/                  # 8 subagents (model / effort / maxTurns in frontmatter)
 ├── skills/
