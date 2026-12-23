@@ -25,36 +25,34 @@ All 7 hooks in this plugin run **locally on your machine**. They:
    - `upgrade/state.json` — Upgrade progress tracking
    - `upgrade/logs/*.jsonl` — Audit trail of commands and agent activity
    - `upgrade/reports/*.md` — Build/test reports
-   - `logs/session-audit.jsonl` — Command audit log
 
 3. **Never make external network calls** — No API calls, no telemetry, no analytics.
 
-4. **Never read credentials** — Hooks do not access environment variables beyond those configured in `settings.json`.
+4. **Never read credentials** — Hooks do not access environment variables beyond `CLAUDE_PROJECT_DIR` and `CLAUDE_PLUGIN_ROOT`.
 
 ### MCP Servers — Optional, External
 
-The plugin ships with 3 MCP server configurations. These **do** make external calls:
+The plugin ships **one** MCP server (`.mcp.json`). It makes external calls:
 
 | Server | External Calls | Purpose |
 |--------|---------------|---------|
-| `context7` | Yes — Upstash API | Live Angular/Material/RxJS documentation lookup |
-| `playwright` | No (local) | Browser automation via local Playwright install |
-| `fetch` | Yes — HTTP | Read Angular update guides, changelogs, npm registry |
+| `angular-cli` | Yes — angular.dev docs search (runs with `--read-only`, so it cannot modify the workspace) | Version-aware Angular documentation and best practices |
 
-All MCP servers are clearly labeled in `mcp.json` with descriptions. `playwright` is disabled by default.
+Playwright and Context7 are **not** shipped; they are opt-in via `claude mcp add` (see docs/SETTINGS-REFERENCE.md).
 
 ### Exit Codes
 
 Hooks use Claude Code's exit code protocol:
-- `exit 0` — Allow the action, optionally output context
-- `exit 1` — Warn Claude but allow the action
-- `exit 2` — Block the action and show an error message
+- `exit 0` — Allow the action. JSON on stdout (`hookSpecificOutput.additionalContext` or `decision`) is passed to Claude; stderr is ignored.
+- `exit 2` — Block the action; stderr is shown to Claude.
+- Any other exit code — Non-blocking error, shown only in verbose mode.
 
 ## Supported Versions
 
 | Version | Supported |
 |---------|-----------|
-| 1.0.x   | ✅ Yes    |
+| 2.0.x   | ✅ Yes    |
+| 1.0.x   | ❌ No — hooks were not loaded by current Claude Code |
 
 ## Dependencies
 

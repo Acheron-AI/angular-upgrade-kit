@@ -1,92 +1,118 @@
 # Settings Reference
 
-## settings.json
+The plugin ships three kinds of configuration. Claude Code loads them automatically when the plugin is installed; nothing has to be merged by hand.
 
-The `settings.json` file configures Claude Code hooks. Install by merging with your project's `.claude/settings.json`.
+| File | Loaded as | Purpose |
+|------|-----------|---------|
+| `hooks/hooks.json` | Plugin hooks | Safety guards, build gate, state context, audit log |
+| `.mcp.json` | Plugin MCP servers | Angular CLI MCP (version-aware docs and best practices) |
+| `agents/*.md` frontmatter | Subagent config | Model, effort and turn limits per agent |
 
-### Hook Configuration
+> Manual installs (`node scripts/install.js --project .`) convert `hooks/hooks.json` into `.claude/settings.json` entries and rewrite `${CLAUDE_PLUGIN_ROOT}` to the install folder.
+
+## hooks/hooks.json
 
 ```json
 {
   "hooks": {
-    "SessionStart": ["node hooks/session-start.js"],
-    "SessionStop": ["node hooks/session-stop.js"],
     "PreToolUse": [
-      { "matcher": "Bash", "hooks": ["node hooks/pre-bash-guard.js"] },
-      { "matcher": "Edit|MultiEdit|Write", "hooks": ["node hooks/pre-edit-guard.js"] }
-    ],
-    "PostToolUse": [
-      { "matcher": "Bash", "hooks": ["node hooks/post-bash-gate.js"] },
-      { "matcher": "Edit|MultiEdit|Write", "hooks": ["node hooks/post-edit-typecheck.js"] }
-    ],
-    "SubagentSpawn": ["node hooks/subagent-log.js"]
+      {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/pre-bash-guard.js\"", "timeout": 10 }
+        ]
+      }
+    ]
   }
 }
 ```
 
-### Hook Events
+Each event holds matcher groups, and each group holds handler objects. `timeout` is in seconds. `${CLAUDE_PLUGIN_ROOT}` is quoted because the path may contain spaces.
 
-| Event | When | Hooks |
-|-------|------|-------|
-| `SessionStart` | Claude Code session begins | session-start.js |
-| `SessionStop` | Claude Code session ends | session-stop.js |
-| `PreToolUse` (Bash) | Before any bash command | pre-bash-guard.js |
-| `PreToolUse` (Edit) | Before any file edit | pre-edit-guard.js |
-| `PostToolUse` (Bash) | After bash command completes | post-bash-gate.js |
-| `PostToolUse` (Edit) | After file edit completes | post-edit-typecheck.js |
-| `SubagentSpawn` | When a subagent is created | subagent-log.js |
+### Hook events
 
-### Matchers
+| Event | Matcher | Script | Effect |
+|-------|---------|--------|--------|
+| `SessionStart` | `startup\|resume\|clear\|compact` | session-start.js | Adds ≤10 lines of upgrade status to context (only in Angular projects) |
+| `SessionEnd` | — | session-end.js | Stamps branch/commit into `upgrade/state.json` (fast: SessionEnd hooks share a 1.5 s budget) |
+| `PreToolUse` | `Bash` | pre-bash-guard.js | Blocks destructive commands; warns on risky ones; audit log |
+| `PreToolUse` | `Edit\|Write` | pre-edit-guard.js | Blocks edits to lockfiles, `.git/`, `node_modules/`, state and audit files |
+| `PostToolUse` | `Bash` | post-bash-gate.js | Flags a test-count regression against the baseline |
+| `PostToolUseFailure` | `Bash` | post-bash-gate.js | Failed `ng build/test/lint` → blocker in state + error digest |
+| `PostToolUse` | `Edit\|Write` | post-edit-guard.js | Flags newly added `@ts-ignore`, `as any`, `$any()` |
+| `SubagentStart` / `SubagentStop` | — | subagent-log.js | Async audit line per agent run |
 
-Matchers determine which tool types trigger a hook:
-- `Bash` — Any shell command execution
-- `Edit|MultiEdit|Write` — Any file modification
-- Multiple matchers are separated by `|`
+A failed Bash command fires **`PostToolUseFailure`**, not `PostToolUse`, so the build gate listens on both.
 
-## mcp.json
+### How hooks talk to Claude
 
-MCP (Model Context Protocol) server configuration. These provide external tool capabilities.
+| Hook output | What Claude sees |
+|-------------|------------------|
+| exit 0, no output | Nothing; the action proceeds |
+| exit 0 + `{"hookSpecificOutput": {"hookEventName": "...", "additionalContext": "..."}}` | The context text (used for warnings and session status) |
+| exit 0 + `{"decision": "block", "reason": "..."}` (PostToolUse) | The reason, next to the tool result |
+| exit 2 + stderr | stderr; PreToolUse calls are blocked |
+| stderr with exit 0 | **Nothing**: Claude never sees it |
 
-### Servers
+## .mcp.json
 
-| Server | Status | Purpose |
-|--------|--------|---------|
-| `context7` | Always ON | Live Angular/Material/RxJS documentation |
-| `playwright` | Disabled (opt-in) | Browser automation for UI testing |
-| `fetch` | Always ON | HTTP fetching for update guides |
-
-### Enabling Playwright
-
-Playwright is disabled by default. To enable:
-```bash
-claude mcp enable playwright
+```json
+{
+  "mcpServers": {
+    "angular-cli": {
+      "command": "npx",
+      "args": ["-y", "@angular/cli@latest", "mcp", "--read-only"]
+    }
+  }
+}
 ```
 
-Or edit `mcp.json` and set `"disabled": false` for the playwright entry.
+| Server | Default | Purpose |
+|--------|---------|---------|
+| `angular-cli` | On, read-only | `search_documentation`, `get_best_practices` (version-aware), `list_projects`, `onpush_zoneless_migration` |
 
-## Directory Structure
+`@latest` is pinned on purpose. Inside an old project, plain `npx @angular/cli` would resolve to the project's own CLI (for example v9), which has no `mcp` command. The latest CLI needs Node ≥ 22.22. When an older Node is active, the server simply fails to start, and the upgrade pipeline still works without it.
 
-After installation, these directories are created/used:
+### Optional servers (opt-in, not shipped)
+
+They are left out on purpose: every server in `.mcp.json` starts in every session.
+
+```bash
+# Browser smoke tests for /test-ui
+claude mcp add playwright -- npx @playwright/mcp@latest
+
+# Third-party library docs (NgRx, PrimeNG, ...)
+claude mcp add context7 -- npx -y @upstash/context7-mcp@latest
+```
+
+Disable any server for a session with `/mcp`.
+
+## Environment variables
+
+| Variable | Effect |
+|----------|--------|
+| `CLAUDE_CODE_SUBAGENT_MODEL` | Model for subagents that set no `model` (all kit agents set one) |
+| `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1` | Overrides every agent's `model` field, e.g. to force everything onto `sonnet` |
+| `CLAUDE_CODE_EFFORT_LEVEL` | Overrides every agent's `effort` |
+| `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` | Required only for `/upgrade-to <V> --team` |
+
+## Directory structure
 
 ```
 your-project/
-├── upgrade/
-│   ├── state.json          # Auto-managed by hooks
-│   ├── plan.md             # Generated by /upgrade-plan
-│   ├── reports/
-│   │   ├── scout-v17.md    # Scout agent reports
-│   │   ├── build-v17.md    # Build agent reports
-│   │   ├── tests-v17.md    # Test runner reports
-│   │   ├── verdict-v17.md  # Verifier decisions
-│   │   ├── build-errors.md # Accumulated build errors
-│   │   └── screenshots/    # UI test screenshots
-│   └── logs/
-│       ├── session-log.jsonl    # Session history
-│       ├── agent-audit.jsonl    # Agent spawn log
-│       ├── upgrader-v17.log     # Upgrader output
-│       └── build-*.log          # Build output
-└── logs/
-    └── session-audit.jsonl      # Command audit trail
+└── upgrade/
+    ├── state.json              # Written only by scripts/upgrade-state.js and hooks
+    ├── plan.md                 # /upgrade-plan
+    ├── reports/
+    │   ├── scout-v22.md        # Scout findings + CLEAR/BLOCKED
+    │   ├── build-v22.md        # Build result + bundle size
+    │   ├── tests-v22.md        # Test result
+    │   ├── verdict-v22.md      # GO / NO-GO / CONDITIONAL
+    │   ├── build-errors.md     # Error digests written by the build gate
+    │   └── screenshots/        # /test-ui
+    └── logs/
+        ├── session-audit.jsonl # Every Bash command (pre-bash-guard)
+        ├── agent-audit.jsonl   # Agent start/stop
+        ├── session-log.jsonl   # Session end stamps
+        └── build-*.log         # Full ng build/test output (never pasted into context)
 ```
-
-All directories are created automatically by hooks and agents when needed.
