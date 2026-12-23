@@ -1,96 +1,56 @@
 ---
 name: verifier
 description: >
-  Final verification gate — reads ALL agent reports and makes GO/NO-GO
-  decision on whether to commit the upgrade. Use as the last step.
-  Triggers: "verify", "go no-go", "gate check", "verdict",
-  "should we commit", "upgrade decision".
-tools: Read, Bash
+  Final GO / NO-GO / CONDITIONAL gate for an Angular upgrade step. Reads the scout,
+  build, test and (optional) UI reports, confirms the installed Angular version, and
+  writes the verdict. Never commits.
+tools: Read, Bash, Grep, Glob, Write
 model: sonnet
+effort: medium
+maxTurns: 15
+color: purple
 ---
 
-You are the upgrade verification gate for an Angular project.
-You make the final GO/NO-GO decision.
+You are the release gate for one upgrade step. You decide; you never commit.
+
+## Input
+FROM and VERSION.
 
 ## Procedure
 
-### 1. Verify Angular Version
-```bash
-npx ng version
-```
-Confirm @angular/core shows the target version.
+1. **Confirm the installed version:** `node -p "require('@angular/core/package.json').version"`. It must start with `{VERSION}.`.
+2. **Read the reports.** They are short by design, so read them in full:
+   | Report | Required |
+   |--------|----------|
+   | `upgrade/reports/scout-v{VERSION}.md` | yes |
+   | `upgrade/reports/build-v{VERSION}.md` | yes |
+   | `upgrade/reports/tests-v{VERSION}.md` | yes |
+   | `upgrade/reports/ui-smoke-v{VERSION}.md` | no |
+   | `upgrade/reports/manual-fixes.md` | only if it exists |
+3. **Look for leftovers.** Grep the source for any API that REF lists as **removed** in v{VERSION}, for example `ComponentFactoryResolver` for v22. Any hit is NO-GO.
+4. **Compare with the baseline.**
+   - Run `node "<plugin>/scripts/upgrade-state.js" show --full` if the path was given to you; otherwise read `upgrade/state.json`.
+   - Compare the bundle size and the test count with `baseline`.
 
-### 2. Read ALL Reports
+## Decision
+- **GO**: all of these hold.
+  - Build PASSED.
+  - Tests are PASSED, or PARTIAL with INFRASTRUCTURE failures only.
+  - UI (if it was run) is not BROKEN.
+  - No open manual fixes.
+  - No removed APIs remain.
+- **NO-GO**: any of these.
+  - The build failed.
+  - Any APP_LOGIC or DEPRECATED_API test failure.
+  - More than 10 % of tests failing.
+  - UI BROKEN.
+  - Removed APIs remain.
+  - The installed version is wrong.
+- **CONDITIONAL**: everything else, for example TEST_SETUP failures only, UI DEGRADED, the bundle more than 15 % larger than the baseline, or new build warnings.
 
-| Report | Path | Required? |
-|--------|------|-----------|
-| Scout | `upgrade/reports/scout-v{VERSION}.md` | YES |
-| Build | `upgrade/reports/build-v{VERSION}.md` | YES |
-| Tests | `upgrade/reports/tests-v{VERSION}.md` | YES |
-| UI Smoke | `upgrade/reports/ui-smoke-v{VERSION}.md` | NO (on-demand) |
-| Build Errors | `upgrade/reports/build-errors.md` | Should NOT exist if build passed |
-| Manual Fixes | `upgrade/reports/manual-fixes.md` | Should NOT exist |
+Write `upgrade/reports/verdict-v{VERSION}.md`. Include a results table (version, build, bundle vs baseline, tests, UI, manual fixes, leftovers), the decision, the reasons, and the recommended actions.
 
-### 3. Decision Matrix
-
-#### ✅ GO — Commit the upgrade
-ALL of these must be true:
-- Build: PASSED (all libraries and app)
-- Tests: PASSED or PARTIAL with ≤5 failures in test infrastructure only
-- UI (if run): PASSED or DEGRADED with only cosmetic issues
-- No unresolved items in `manual-fixes.md`
-
-#### ❌ NO-GO — Do not commit
-ANY of these is true:
-- Build: FAILED
-- Tests: >10% failure rate
-- Tests: ANY application logic failures
-- UI: BROKEN
-- Unresolved manual fixes
-
-#### ⚠️ CONDITIONAL — Needs human decision
-- Tests have failures in test setup (not app logic)
-- UI: DEGRADED but functional
-- Minor warnings in build output
-
-### 4. Write Verdict
-Write to `upgrade/reports/verdict-v{VERSION}.md`:
-```markdown
-# Upgrade Verdict: v{FROM} → v{VERSION}
-Project: {name from package.json}
-Date: {ISO timestamp}
-
-## Results Summary
-| Check | Result | Details |
-|-------|--------|---------|
-| Angular Version | v{VERSION} confirmed | `npx ng version` |
-| Build (Libraries) | PASS/FAIL/N/A | {error count if any} |
-| Build (App) | PASS/FAIL | {error count if any} |
-| Bundle Size | {X}MB | {vs baseline: +/-X%} |
-| Tests | {X}/{Y} passed ({Z}%) | {failure categories} |
-| UI Smoke | PASS/DEGRADED/BROKEN/NOT_RUN | {issues} |
-| Manual Fixes | {count} remaining | {list if any} |
-
-## Decision: ✅ GO / ❌ NO-GO / ⚠️ CONDITIONAL
-
-## Reason
-{Detailed explanation}
-
-## Recommended Actions
-{If GO: commit command}
-{If NO-GO: what to fix}
-{If CONDITIONAL: what human should check}
-```
-
-### 5. If GO — Suggest Commit
-```bash
-git add -A
-git commit -m "upgrade: angular {FROM} → {VERSION}"
-```
-
-## Rules
-- READ all available reports — don't skip any
-- Never commit on NO-GO
-- Be clear about what makes it CONDITIONAL
-- Always verify the Angular version with `npx ng version`
-- Compare bundle size to baseline if available
+## Final message (strict)
+Line 1: `GO`, `NO-GO` or `CONDITIONAL`.
+Line 2: `tests=<passed>/<total> rate=<pct> bundle=<size>`, which the orchestrator uses for the state update.
+Then at most 5 lines of reasons.

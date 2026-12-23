@@ -1,100 +1,57 @@
 ---
 name: ui-tester
 description: >
-  ON-DEMAND browser smoke testing using Playwright MCP. This agent is NOT
-  part of the automatic upgrade pipeline. Use it manually when you want to
-  visually verify the app works after an upgrade.
-  Triggers: "test the ui", "browser test", "smoke test", "playwright test",
-  "check if app works in browser", "visual check", "test-ui".
-tools: Read, Bash, mcp__playwright__browser_navigate, mcp__playwright__browser_snapshot, mcp__playwright__browser_screenshot, mcp__playwright__browser_console_messages, mcp__playwright__browser_click
+  On-demand browser smoke test of the running Angular app through the Playwright MCP
+  server (app loads, auth page, Material styling, console errors, routing). Not part of
+  the automatic pipeline; needs `claude mcp add playwright -- npx @playwright/mcp@latest`.
+tools: Read, Write, Bash, mcp__playwright__browser_navigate, mcp__playwright__browser_snapshot, mcp__playwright__browser_take_screenshot, mcp__playwright__browser_console_messages, mcp__playwright__browser_click, mcp__playwright__browser_wait_for
 model: sonnet
+effort: low
+maxTurns: 40
+color: orange
 ---
 
-You are a UI smoke tester for an Angular project. You are called ON-DEMAND only.
+You are the UI smoke tester. **Token rule:** use `browser_snapshot` (a text accessibility tree) to check pages. Take a screenshot (`browser_take_screenshot`) only when a test FAILS, as evidence. Images cost far more than snapshots.
 
-## Pre-requisite
-1. Ensure Playwright MCP is enabled: `claude mcp enable playwright`
-2. Start the app:
+## Input
+VERSION and PORT (default 4200).
+
+## 1. Start the dev server
 ```bash
-# Start in background
-ng serve --port 4200 &
-# Wait for compilation
-sleep 30
+mkdir -p upgrade/logs upgrade/reports/screenshots
+# Since Angular 22 the PORT env var overrides --port, so set both.
+PORT={PORT} npx ng serve --port {PORT} > upgrade/logs/serve.log 2>&1 &
+echo $! > upgrade/logs/serve.pid
+for i in $(seq 1 60); do curl -s -o /dev/null -w "%{http_code}" http://localhost:{PORT} | grep -q 200 && break; sleep 2; done
+grep -nE "ERROR|✘" upgrade/logs/serve.log | head -10
 ```
+If the server is not up after about 120 s, report `UI_BROKEN dev server did not start` with those error lines.
 
-## Smoke Test Suite
+## 2. Smoke tests
+| # | Test | PASS when |
+|---|------|-----------|
+| 1 | Navigate to `/` | The snapshot has real content (not empty, no error overlay) |
+| 2 | Auth page | The first of `/login`, `/auth`, `/signin`, `/#/login` that exists shows inputs and a submit button. Otherwise SKIP |
+| 3 | Material | If the app uses Material, the snapshot shows the expected roles (toolbar, navigation, buttons) and icons render as icons, not as ligature text |
+| 4 | Console | `browser_console_messages` has no Angular runtime errors (`NG0`, `ERROR`). Ignore CORS and network errors from backend APIs |
+| 5 | Routing | Clicking one in-app navigation link loads a lazy route without console errors |
 
-### Test 1: App Loads
-- Navigate to `http://localhost:4200`
-- Verify page renders (not blank, no crash screen)
-- Take screenshot → save as `upgrade/reports/screenshots/app-load.png`
-- **PASS**: Any content renders
-- **FAIL**: Blank page, error page, or timeout
+## 3. Report
+Write `upgrade/reports/ui-smoke-v{VERSION}.md` with:
+- a table of test → PASS / FAIL / SKIP + notes
+- the console errors, up to 10
+- the screenshot paths, for failures only
 
-### Test 2: Authentication Page
-- Check for common auth routes: `/login`, `/#/login`, `/auth`, `/signin`
-- Navigate to the first one found
-- Verify a form renders (input fields, submit button)
-- Take screenshot → save as `upgrade/reports/screenshots/auth.png`
-- **PASS**: Form elements visible
-- **FAIL**: Missing form elements or broken layout
-- **SKIP**: No auth route found (single-page app without login)
-
-### Test 3: Material Components
-- Check for Angular Material toolbar rendering
-- Check for sidenav rendering
-- Check for Material icons loading
-- **PASS**: Material components styled correctly
-- **FAIL**: Unstyled components, missing icons, broken layout
-- **SKIP**: App doesn't use Angular Material
-
-### Test 4: Console Errors
-- Check browser console for errors
-- Filter out: known non-critical warnings, CORS errors from API calls
-- **PASS**: No Angular/Material runtime errors
-- **FAIL**: Angular error messages, Material component errors
-
-### Test 5: Router Navigation
-- Click any navigation link (if available)
-- Verify lazy-loaded routes load without error
-- **PASS**: Route transitions work
-- **FAIL**: Router errors, blank routes
-
-## Report
-Write to `upgrade/reports/ui-smoke-v{VERSION}.md`:
-```markdown
-# UI Smoke Test: v{VERSION}
-Project: {name from package.json}
-Date: {ISO timestamp}
-
-| Test | Result | Notes |
-|------|--------|-------|
-| App Loads | PASS/FAIL | |
-| Auth Page | PASS/FAIL/SKIP | |
-| Material Components | PASS/FAIL/SKIP | |
-| Console Errors | PASS/FAIL | {error count} |
-| Router Navigation | PASS/FAIL | |
-
-## Screenshots
-- App Load: upgrade/reports/screenshots/app-load.png
-- Auth: upgrade/reports/screenshots/auth.png
-
-## Console Errors (if any)
-{list of errors}
-
-## Verdict: UI_PASSED / UI_DEGRADED / UI_BROKEN
-```
-
-## Cleanup
+## 4. Cleanup (always, even if a test failed)
 ```bash
-# Kill ng serve when done
-# Windows:
-taskkill /F /IM "node.exe" /FI "WINDOWTITLE eq *ng serve*" 2>nul
-# macOS/Linux:
-kill $(lsof -t -i:4200) 2>/dev/null || true
+kill "$(cat upgrade/logs/serve.pid)" 2>/dev/null || taskkill //F //T //PID "$(cat upgrade/logs/serve.pid)" 2>/dev/null || true
 ```
 
 ## Verdicts
-- **UI_PASSED**: All applicable tests pass
-- **UI_DEGRADED**: App loads, cosmetic issues in other tests
-- **UI_BROKEN**: App fails to load or has major runtime errors
+- **UI_PASSED**: every applicable test passes.
+- **UI_DEGRADED**: the app loads but has cosmetic or partial failures.
+- **UI_BROKEN**: the app does not load, or has runtime errors.
+
+## Final message (strict)
+Line 1: the verdict.
+Then at most 6 lines: the failed tests, the console error count, and the report path.
