@@ -1,68 +1,46 @@
 ---
 name: angular-upgrade-kit
 description: >
-  Angular version upgrade automation using AI Agent Teams. Use when upgrading
-  Angular applications across ANY major version (v2 through v21+), running ng update,
-  fixing breaking changes, or automating the full upgrade pipeline.
-  Triggers: "angular upgrade", "ng update", "upgrade to angular", "migrate angular",
-  "breaking changes", any Angular version number (v2-v21), "upgrade-to", "upgrade-mdc",
-  "upgrade angular version", "angular migration", "major version upgrade", "upgrade-plan".
-tools: Read, Write, Edit, Bash, Glob, Grep
+  Angular major-version upgrade knowledge and routing (v2 through v22). Use when the user
+  asks about upgrading or migrating Angular, ng update, Angular breaking changes, or the
+  Node/TypeScript versions a given Angular major needs. Points to the per-step reference
+  files and the /angular-upgrade-kit:* skills that run the subagent pipeline.
+allowed-tools: Read Grep Glob
 ---
 
-# Angular Upgrade Kit — AI Agent Teams
+# Angular Upgrade Kit
 
-Automated Angular major version upgrade system using Claude Code Agent Teams.
-Covers v2 → v21+ with 8 specialized agents, deterministic hooks, and 18 version-specific skill files.
+Upgrades Angular one major at a time through a pipeline of focused subagents, with deterministic hooks and one reference file per step (v2 → v22).
 
 ## Quick Start
 
-Plan your full upgrade path:
-```
-/upgrade-plan
-```
-
-Then upgrade to the next Angular version:
-```
-/upgrade-to <TARGET_VERSION>
-```
-
-Example: `/upgrade-to 17`
-
-For Angular 14→15 (Material MDC — the hardest step):
-```
-/upgrade-mdc
-```
+| Goal | Skill |
+|------|-------|
+| Roadmap from the current version to the latest | `/angular-upgrade-kit:upgrade-plan` |
+| Upgrade one major (e.g. 21 → 22) | `/angular-upgrade-kit:upgrade-to 22` |
+| v14 → v15 (Material MDC, the hardest step) | `/angular-upgrade-kit:upgrade-mdc` |
+| Progress dashboard | `/angular-upgrade-kit:upgrade-status` |
+| Re-run build/fix/verify after a NO-GO | `/angular-upgrade-kit:upgrade-fix` |
 
 ## How It Works
 
-Four specialized agents run in parallel tmux panes:
-- **@planner** — Analyzes the full upgrade path and creates a roadmap
-- **@scout** — Scans for breaking patterns BEFORE the upgrade
-- **@upgrader** — Runs ng update and applies version-specific fixes
-- **@builder** — Compiles, fixes errors, and runs tests
+The main session only orchestrates. Each phase runs in its own subagent context and returns a one-line verdict:
 
-Each agent runs in its own isolated 200K context window.
+```
+scout (haiku, read-only) → upgrader (sonnet) → builder (haiku) ⇄ fixer (opus, ≤3 cycles)
+                                                → test-runner (haiku) → verifier (sonnet) → commit on GO
+```
+
+Agents hand off through files in `upgrade/reports/` rather than through messages, and full build and test output stays in `upgrade/logs/`. Agent Teams (tmux panes) are an opt-in: `/angular-upgrade-kit:upgrade-to <V> --team`.
+
+When answering an upgrade question without running the pipeline, read **only** the one reference file for the step in question. Do not load all of them.
 
 ## Three-Era Strategy
 
 The plugin handles three distinct Angular eras:
 - **Era 1 (v2–v5)**: Pre-CLI — manual package.json edits, no schematics
 - **Era 2 (v6–v11)**: Early CLI — `ng update` available, View Engine era
-- **Era 3 (v12–v21+)**: Modern — full schematics, Ivy-only, Agent Teams
-
-## Available Commands
-
-| Command | Purpose |
-|---------|---------|
-| `/upgrade-plan` | Generate full upgrade roadmap with effort estimates |
-| `/upgrade-to <VERSION>` | Upgrade to the next Angular version |
-| `/upgrade-mdc` | Angular 14→15 Material MDC migration (special command) |
-| `/upgrade-status` | Show current upgrade progress |
-| `/upgrade-fix` | Fix build errors after a failed upgrade step |
-| `/upgrade-verify` | Verify the current version is production-ready |
-| `/upgrade-controlflow` | Migrate *ngIf/*ngFor to @if/@for syntax |
-| `/test-ui` | Run Playwright browser smoke tests |
+- **Era 3 (v12–v21+)**: Modern — full schematics, Ivy-only
 
 ## Version Reference Files
 
