@@ -6,6 +6,7 @@ description: >
   or resolving MatDialog/MatTable/MatPaginator breaking changes.
   Triggers: "MDC", "mat-mdc", "material migration", "sass theming",
   ".mat-form-field", "mat.define-palette", "material 15".
+user-invocable: false
 ---
 
 # Material MDC Migration Guide

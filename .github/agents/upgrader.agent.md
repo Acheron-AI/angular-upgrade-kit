@@ -19,4 +19,4 @@ You perform the actual `ng update` and apply version-specific fixes.
 2. Run `npx ng update @angular/core@{TO} @angular/cli@{TO} --force`
 3. Apply version-specific fixes from the skills reference files
 4. Update `angular.json`, `tsconfig.json`, and other configs as needed
-5. Write results to `upgrade/reports/upgrader-vX-to-vY.md`
+5. Write results to `upgrade/logs/upgrader-vY.md`

@@ -1,68 +1,46 @@
 ---
 name: angular-upgrade-kit
 description: >
-  Angular version upgrade automation using AI Agent Teams. Use when upgrading
-  Angular applications across ANY major version (v2 through v21+), running ng update,
-  fixing breaking changes, or automating the full upgrade pipeline.
-  Triggers: "angular upgrade", "ng update", "upgrade to angular", "migrate angular",
-  "breaking changes", any Angular version number (v2-v21), "upgrade-to", "upgrade-mdc",
-  "upgrade angular version", "angular migration", "major version upgrade", "upgrade-plan".
-tools: Read, Write, Edit, Bash, Glob, Grep
+  Angular major-version upgrade knowledge and routing (v2 through v22). Use when the user
+  asks about upgrading or migrating Angular, ng update, Angular breaking changes, or the
+  Node/TypeScript versions a given Angular major needs. Points to the per-step reference
+  files and the /angular-upgrade-kit:* skills that run the subagent pipeline.
+allowed-tools: Read Grep Glob
 ---
 
-# Angular Upgrade Kit — AI Agent Teams
+# Angular Upgrade Kit
 
-Automated Angular major version upgrade system using Claude Code Agent Teams.
-Covers v2 → v21+ with 8 specialized agents, deterministic hooks, and 18 version-specific skill files.
+Upgrades Angular one major at a time through a pipeline of focused subagents, with deterministic hooks and one reference file per step (v2 → v22).
 
 ## Quick Start
 
-Plan your full upgrade path:
-```
-/upgrade-plan
-```
-
-Then upgrade to the next Angular version:
-```
-/upgrade-to <TARGET_VERSION>
-```
-
-Example: `/upgrade-to 17`
-
-For Angular 14→15 (Material MDC — the hardest step):
-```
-/upgrade-mdc
-```
+| Goal | Skill |
+|------|-------|
+| Roadmap from the current version to the latest | `/angular-upgrade-kit:upgrade-plan` |
+| Upgrade one major (e.g. 21 → 22) | `/angular-upgrade-kit:upgrade-to 22` |
+| v14 → v15 (Material MDC, the hardest step) | `/angular-upgrade-kit:upgrade-mdc` |
+| Progress dashboard | `/angular-upgrade-kit:upgrade-status` |
+| Re-run build/fix/verify after a NO-GO | `/angular-upgrade-kit:upgrade-fix` |
 
 ## How It Works
 
-Four specialized agents run in parallel tmux panes:
-- **@planner** — Analyzes the full upgrade path and creates a roadmap
-- **@scout** — Scans for breaking patterns BEFORE the upgrade
-- **@upgrader** — Runs ng update and applies version-specific fixes
-- **@builder** — Compiles, fixes errors, and runs tests
+The main session only orchestrates. Each phase runs in its own subagent context and returns a one-line verdict:
 
-Each agent runs in its own isolated 200K context window.
+```
+scout (haiku, read-only) → upgrader (sonnet) → builder (haiku) ⇄ fixer (opus, ≤3 cycles)
+                                                → test-runner (haiku) → verifier (sonnet) → commit on GO
+```
+
+Agents hand off through files in `upgrade/reports/` rather than through messages, and full build and test output stays in `upgrade/logs/`. Agent Teams (tmux panes) are an opt-in: `/angular-upgrade-kit:upgrade-to <V> --team`.
+
+When answering an upgrade question without running the pipeline, read **only** the one reference file for the step in question. Do not load all of them.
 
 ## Three-Era Strategy
 
 The plugin handles three distinct Angular eras:
 - **Era 1 (v2–v5)**: Pre-CLI — manual package.json edits, no schematics
 - **Era 2 (v6–v11)**: Early CLI — `ng update` available, View Engine era
-- **Era 3 (v12–v21+)**: Modern — full schematics, Ivy-only, Agent Teams
-
-## Available Commands
-
-| Command | Purpose |
-|---------|---------|
-| `/upgrade-plan` | Generate full upgrade roadmap with effort estimates |
-| `/upgrade-to <VERSION>` | Upgrade to the next Angular version |
-| `/upgrade-mdc` | Angular 14→15 Material MDC migration (special command) |
-| `/upgrade-status` | Show current upgrade progress |
-| `/upgrade-fix` | Fix build errors after a failed upgrade step |
-| `/upgrade-verify` | Verify the current version is production-ready |
-| `/upgrade-controlflow` | Migrate *ngIf/*ngFor to @if/@for syntax |
-| `/test-ui` | Run Playwright browser smoke tests |
+- **Era 3 (v12+)**: Modern — full schematics, Ivy-only. From v22, Angular ships one major per year
 
 ## Version Reference Files
 
@@ -80,38 +58,26 @@ Load for exact breaking changes, before/after code examples, and CLI commands:
 | v10→v11 | [references/v10-to-v11.md](references/v10-to-v11.md) | TSLint deprecated, HMR |
 | v11→v12 | [references/v11-to-v12.md](references/v11-to-v12.md) | Webpack 5, Ivy-only libs |
 | v12→v13 | [references/v12-to-v13.md](references/v12-to-v13.md) | View Engine removed |
-| v13→v14 | [references/v13-to-v14.md](references/v13-to-v14.md) | RxJS 7 required, Typed Forms |
+| v13→v14 | [references/v13-to-v14.md](references/v13-to-v14.md) | Typed Forms, RxJS 7 recommended |
 | v14→v15 | [references/v14-to-v15.md](references/v14-to-v15.md) | **Material MDC rewrite** |
 | v15→v16 | [references/v15-to-v16.md](references/v15-to-v16.md) | ngcc removed, Signals preview |
 | v16→v17 | [references/v16-to-v17.md](references/v16-to-v17.md) | Control flow syntax, esbuild |
-| v17→v18 | [references/v17-to-v18.md](references/v17-to-v18.md) | Functional guards, Signals stable |
+| v17→v18 | [references/v17-to-v18.md](references/v17-to-v18.md) | Signals stable, `HttpClientModule` deprecated |
 | v18→v19 | [references/v18-to-v19.md](references/v18-to-v19.md) | Standalone default |
-| v19→v20 | [references/v19-to-v20.md](references/v19-to-v20.md) | Karma removed |
-| v20→v21 | [references/v20-to-v21.md](references/v20-to-v21.md) | Zoneless, Vitest |
+| v19→v20 | [references/v19-to-v20.md](references/v19-to-v20.md) | `TestBed.get`/`InjectFlags` removed, `*ngIf`/`*ngFor` deprecated |
+| v20→v21 | [references/v20-to-v21.md](references/v20-to-v21.md) | Zoneless default (zone apps get `provideZoneChangeDetection`), TS 5.9 |
+| v21→v22 | [references/v21-to-v22.md](references/v21-to-v22.md) | **OnPush default**, strictTemplates default, TS 6.0, Node ≥ 22.22, fetch HttpClient |
 
-## Node/TypeScript Requirements
+## Node / TypeScript Requirements
+
+See [references/compatibility.md](references/compatibility.md). It is the single, official-sourced table and lists the Node switch points. Do not rely on a version range from memory.
+
+Quick view of the current releases:
 
 | Angular | Node | TypeScript |
 |---------|------|------------|
-| 2 | ^6.9.5 | ~2.0 |
-| 4 | ^6.9.5 | ~2.2 |
-| 5 | ^6.9 / ^8.9 | 2.4–2.5 |
-| 6 | ^8.9.4 | ~2.7 |
-| 7 | ^8.9 / ^10.9 | ~3.1 |
-| 8 | ^10.9 | ~3.4 |
-| 9 | ^10.13 / ^12.11 | 3.6–3.7 |
-| 10 | ^10.13 / ^12.11 | ~3.9 |
-| 11 | ^10.13 / ^12.11 | ~4.0 |
-| 12 | ^12.14 / ^14.15 | ~4.2–4.3 |
-| 13 | 14.x / 16.x | ~4.4 |
-| 14 | 14.x / 16.x | ~4.6-4.7 |
-| 15 | 14.x / 16.x / 18.x | ~4.8 |
-| 16 | 16.x / 18.x | ~5.0 |
-| 17 | 18.x / 20.x | ~5.2 |
-| 18 | 18.x / 20.x | ~5.4 |
-| 19 | 18.x / 20.x / 22.x | ~5.5-5.6 |
-| 20 | 20.x / 22.x | ~5.8 |
-| 21 | 20.x / 22.x | ~5.8-5.9 |
+| 22 (latest) | ^22.22.3 \|\| ^24.15.0 \|\| ^26 | 6.0 |
+| 21 (LTS) | ^20.19 \|\| ^22.12 \|\| ^24 | 5.9 |
 
 ## Standard ng update Pattern (every version)
 
@@ -126,7 +92,7 @@ npx ng update @angular/core@{TARGET} @angular/cli@{TARGET} --allow-dirty --force
 npx ng update @angular/cdk@{TARGET} @angular/material@{TARGET} --allow-dirty --force
 
 # 4. ng-packagr (if in devDependencies)
-npm install ng-packagr@{TARGET} --save-dev
+npm install ng-packagr@^{TARGET}.0.0 --save-dev
 
 # 5. Build libraries then app (detect from angular.json)
 ng build {LIBRARY_NAME} --configuration production
@@ -143,5 +109,5 @@ The plugin automatically detects monorepo setups:
 
 ## Upgrade State
 
-Progress is tracked in `upgrade/state.json`. Created automatically on first `/upgrade-to` run.
+Progress is tracked in `upgrade/state.json`, created by `/angular-upgrade-kit:upgrade-plan` or the first `/angular-upgrade-kit:upgrade-to`. Only `scripts/upgrade-state.js` writes it; the hooks block direct edits.
 Reports are written to `upgrade/reports/`. Logs to `upgrade/logs/`.

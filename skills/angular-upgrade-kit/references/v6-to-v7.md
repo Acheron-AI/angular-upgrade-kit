@@ -5,9 +5,9 @@
 ## Environment Requirements
 | Requirement | Version |
 |-------------|---------|
-| Node.js | ^8.9.4 / ^10.9.0 |
-| TypeScript | ~3.1.6 |
-| RxJS | ^6.3.0 |
+| Node.js | ^8.9.0 \|\| ^10.9.0 |
+| TypeScript | ~3.1.3 (7.0–7.1); >=3.1.3 <3.3.0 (7.2) |
+| RxJS | ^6.0.0 (core depends on RxJS 6.3) |
 
 ## ng update Commands
 ```bash
@@ -17,52 +17,34 @@ ng update @angular/cdk@7 @angular/material@7  # if using Material
 
 ## Breaking Changes
 
-### CHANGED — CLI Prompts
-- `ng new`, `ng add`, `ng generate` now prompt for options interactively
-- Use `--defaults` flag to skip prompts in CI
+### NEW — CLI Prompts
+- CLI 7 prompts interactively (Material's `ng add` prompts for HammerJS, theme and animations setup)
+- `ng new --defaults` (CLI 7.0.1+) skips prompts
 
-### CHANGED — `@angular/material` CDK
-- Virtual scrolling: `ScrollingModule` from `@angular/cdk/scrolling`
-- Drag and drop: `DragDropModule` from `@angular/cdk/drag-drop`
-- These are new features, no migration needed
+### NEW — CDK Virtual Scrolling and Drag and Drop
+- `ScrollingModule` from `@angular/cdk/scrolling`; `DragDropModule` from `@angular/cdk/drag-drop`
+- New features, no migration needed
 
-### CHANGED — Reflect Metadata
-```json
-// tsconfig.json — remove this (no longer needed)
-"emitDecoratorMetadata": true  // Can be removed in v7
-```
-
-### CHANGED — Angular Material
-- Material now has improved accessibility
-- Some component DOM structure changed slightly
+### CHANGED — Angular Material 7
+- `ng update @angular/material` (or `ng update @angular/cdk` for CDK-only projects) migrates automatically
+- Breaking: deprecated `matRippleSpeedFactor` / `baseSpeedFactor` removed; `CdkConnectedOverlay.flexibleDiemsions` renamed to `flexibleDimensions`; `MatDrawerContent`/`MatSidenavContent` constructor signatures changed
+- Elevation styles moved out of component stylesheets: without a theme mixin (e.g. `angular-material-theme`) components show no elevation shadows
+- Deprecated (removal in v8): `SelectionModel.onChange` → `changed`; `ScrollDispatchModule` → `ScrollingModule`
 
 ### CHANGED — RxJS
-- Remove `rxjs-compat` if you haven't already
+- Remove `rxjs-compat` once all imports use RxJS 6 style
 ```bash
 npm uninstall rxjs-compat
 ```
 - If removal causes errors, fix remaining RxJS 5 import patterns
 
 ### CHANGED — TypeScript
-- Must be on TypeScript 3.1.x
-- `typescript@~3.1.6`
-
-### CHANGED — `@angular/core`
-- `Renderer` fully removed → must use `Renderer2`
-```typescript
-// BEFORE
-import { Renderer } from '@angular/core';
-constructor(private renderer: Renderer) {}
-
-// AFTER
-import { Renderer2 } from '@angular/core';
-constructor(private renderer: Renderer2) {}
-```
+- `@angular/core` 7.0 depends on TypeScript 3.1 (`typescript@~3.1.3`)
 
 ## Verification Checklist
 - [ ] `npx ng version` shows @angular/core 7.x
 - [ ] No `rxjs-compat` in package.json (remove it)
-- [ ] No `Renderer` imports (use `Renderer2`)
 - [ ] TypeScript is ~3.1.x
+- [ ] Material elevation/theme and overlay/sidenav usages checked against the Material 7 breaking changes
 - [ ] App builds: `ng build --prod`
 - [ ] Tests pass: `ng test`

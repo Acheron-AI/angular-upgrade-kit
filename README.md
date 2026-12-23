@@ -6,13 +6,13 @@
 <h1 align="center">🔺 Angular Upgrade Kit</h1>
 
 <p align="center">
-  <strong>AI Agent Teams for upgrading Angular applications across ANY major version — from v2 to v21+</strong>
+  <strong>A subagent pipeline for upgrading Angular applications across ANY major version — from v2 to v22</strong>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Acheron-AI/angular-upgrade-kit/releases"><img src="https://img.shields.io/badge/version-1.0.0-blue?style=for-the-badge" alt="Version" /></a>
+  <a href="https://github.com/Acheron-AI/angular-upgrade-kit/releases"><img src="https://img.shields.io/badge/version-2.0.0-blue?style=for-the-badge" alt="Version" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green?style=for-the-badge" alt="License" /></a>
-  <a href="https://angular.dev"><img src="https://img.shields.io/badge/Angular-v2%E2%80%93v21%2B-DD0031?style=for-the-badge&logo=angular&logoColor=white" alt="Angular" /></a>
+  <a href="https://angular.dev"><img src="https://img.shields.io/badge/Angular-v2%E2%80%93v22-DD0031?style=for-the-badge&logo=angular&logoColor=white" alt="Angular" /></a>
   <a href="https://docs.anthropic.com/en/docs/claude-code"><img src="https://img.shields.io/badge/Claude%20Code-Plugin-6B4FBB?style=for-the-badge&logo=data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJ3aGl0ZSI+PHBhdGggZD0iTTEyIDJDNi40OCAyIDIgNi40OCAyIDEyczQuNDggMTAgMTAgMTAgMTAtNC40OCAxMC0xMFMxNy41MiAyIDEyIDJ6Ii8+PC9zdmc+" alt="Claude Code" /></a>
   <a href="https://github.com/Acheron-AI/angular-upgrade-kit/stargazers"><img src="https://img.shields.io/github/stars/Acheron-AI/angular-upgrade-kit?style=for-the-badge&color=yellow" alt="Stars" /></a>
 </p>
@@ -49,7 +49,7 @@ If you've ever tried upgrading an enterprise Angular app across multiple major v
 
 We faced this exact nightmare: **a 142-component enterprise monorepo stuck on Angular 9.1**, needing to reach v21. That's **12 major version jumps**, each with its own breaking changes, Node.js requirements, and TypeScript constraints.
 
-So we built this — a **Claude Code plugin** that turns Angular upgrades into an orchestrated, agent-driven pipeline. Eight specialized AI agents work together, each with a focused role, running in parallel tmux panes where you can watch everything happen in real-time.
+So we built this — a **Claude Code plugin** that turns Angular upgrades into an orchestrated, agent-driven pipeline. Eight specialized AI agents work together, each with a focused role and the right-sized model, handing off through files so every step stays small, auditable and cheap.
 
 > **The result?** Angular 9.1 → 21. 142 components. 55 services. 46 modules. 3 internal libraries. **Zero regressions.**
 
@@ -59,59 +59,64 @@ So we built this — a **Claude Code plugin** that turns Angular upgrades into a
 
 | | Feature | Description |
 |---|---------|-------------|
-| 🎯 | **Any Version → Latest** | Supports Angular v2 through v21+ with 18 version reference files |
+| 🎯 | **Any Version → Latest** | v2 through v22 with 19 step reference files and an official-sourced [compatibility table](skills/angular-upgrade-kit/references/compatibility.md) |
 | 🤖 | **8 AI Agents** | Planner, Scout, Upgrader, Builder, Fixer, Test Runner, UI Tester, Verifier |
-| 📺 | **Visual Monitoring** | Agents run in tmux split panes — watch all work simultaneously |
-| 🔒 | **Safety Hooks** | 7 lifecycle hooks prevent dangerous commands, protect state files, auto-log failures |
-| 📚 | **Version Knowledge** | Detailed breaking changes with BEFORE/AFTER code examples for every version |
-| 🧩 | **MCP Integrations** | Context7 (live docs), Playwright (UI testing), Fetch (changelogs) |
+| 💸 | **Token-Lean by Design** | Haiku for scanning/building, Sonnet for upgrading/judging, Opus only for root-cause fixing; logs stay on disk |
+| 🔒 | **Safety Hooks** | Block destructive commands, protect state files, record build failures as blockers, flag `@ts-ignore`/`as any` |
+| 📚 | **Version Knowledge** | Breaking changes with BEFORE/AFTER code, migration commands and scout grep patterns for every step |
+| 🧩 | **Angular CLI MCP** | Official, version-aware Angular docs and best practices (Playwright opt-in for UI tests) |
 | 🔄 | **Three-Era Strategy** | Handles Pre-CLI (v2–v5), Early CLI (v6–v11), and Modern (v12+) Angular |
-| 📊 | **Progress Tracking** | Automatic state management, audit logs, build reports |
-| 🛡️ | **Zero Dependencies** | All hooks use Node.js built-ins only — nothing to install |
-| 🌐 | **Cross-Platform** | Works on macOS, Linux, and Windows |
+| 📊 | **Progress Tracking** | `upgrade/state.json`, per-step reports, audit logs, GO/NO-GO verdicts |
+| 🛡️ | **Zero Dependencies** | Hooks and scripts use Node.js built-ins only; tested on Linux, macOS and Windows |
+| 📺 | **Optional Agent Teams** | `--team` runs the step as an experimental Agent Team in tmux panes |
 
 ---
 
 ## 🤖 How It Works
 
-### The Agent Team
+### The Pipeline
 
-Four specialized agents run in parallel tmux panes, coordinating via message passing:
+The main session only orchestrates. Each phase runs in its own subagent, writes a report to `upgrade/reports/`, and returns a one-line verdict:
 
 ```
-┌────────────────────────────────────────────────────────────────────┐
-│                         TMUX SESSION                               │
-├────────────────┬────────────────┬────────────────┬─────────────────┤
-│   @planner     │    @scout      │   @upgrader    │    @builder     │
-│                │                │                │                 │
-│ • Roadmap      │ • Deps audit   │ • ng update    │ • Library build │
-│ • Risk map     │ • Pattern      │ • Fix configs  │ • App build     │
-│ • Node matrix  │   scanning     │ • Apply fixes  │ • Error fix     │
-│ • Timeline     │ • Compat       │ • TS version   │ • Run tests     │
-│                │   check        │                │                 │
-│  ROADMAP ────► │  CLEAR ──────► │ APPLIED ─────► │  PASSED         │
-└────────────────┴────────────────┴────────────────┴────────┬────────┘
-                                                            │
-                                                      ┌─────┴──────┐
-                                                      │ @verifier  │
-                                                      │            │
-                                                      │ GO/NO-GO   │
-                                                      │ git commit │
-                                                      └────────────┘
+/angular-upgrade-kit:upgrade-to 22
+   │
+   ├─► @scout        (haiku)   read-only scan ............ CLEAR / BLOCKED
+   ├─► @upgrader     (sonnet)  ng update + reference fixes  UPGRADE_APPLIED
+   ├─► @builder      (haiku)   libs → app, error digest ... BUILD_PASSED / FAILED
+   │      ⇅  up to 3 cycles
+   │   @fixer        (opus)    root-cause fixes ........... FIXES_APPLIED
+   ├─► @test-runner  (haiku)   Karma or Vitest ............ TESTS_PASSED / PARTIAL / FAILED
+   └─► @verifier     (sonnet)  GO / NO-GO gate ─► git commit + state update
 ```
+
+### Model & Token Strategy
+
+| Agent | Model | Effort | Why |
+|-------|-------|--------|-----|
+| scout, builder, test-runner | `haiku` | low | Grep, run commands, summarise — no deep reasoning needed |
+| planner, upgrader, verifier | `sonnet` | medium | Follow references, apply known fixes, make the gate decision |
+| ui-tester | `sonnet` | low | Reads page snapshots |
+| **fixer** | **`opus`** | **high** | Root-cause diagnosis — one correct fix is cheaper than three retry cycles |
+
+- Aliases (`haiku` / `sonnet` / `opus`) always resolve to the newest model in each family.
+- Every agent has a `maxTurns` cap, so a stuck loop cannot run away.
+- Full `ng update` / build / test output goes to `upgrade/logs/`; only grep'd error lines enter context.
+- To put everything on one model, set `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1` plus `CLAUDE_CODE_SUBAGENT_MODEL=sonnet`. To change effort globally, set `CLAUDE_CODE_EFFORT_LEVEL`.
+- Start each version step in a fresh session (`/clear`). State lives on disk, so nothing is lost.
 
 ### The Three-Era Strategy
 
 The plugin recognizes that Angular upgrades fall into three distinct eras, each requiring a fundamentally different approach:
 
 ```
-Era 1: Pre-CLI (v2→v5)          Era 2: Early CLI (v6→v11)        Era 3: Modern (v12→v21+)
+Era 1: Pre-CLI (v2→v5)          Era 2: Early CLI (v6→v11)        Era 3: Modern (v12→v22) 
 ┌─────────────────────┐         ┌─────────────────────┐         ┌─────────────────────┐
 │ • Manual pkg edits  │         │ • ng update works   │         │ • Full schematics   │
 │ • No schematics     │  v5→v6  │ • View Engine era   │ v11→v12 │ • Ivy-only          │
-│ • SystemJS/Webpack  │ ──────► │ • RxJS 5→6 → 6→7   │ ──────► │ • Agent Teams       │
+│ • SystemJS/Webpack  │ ──────► │ • RxJS 5→6 → 6→7   │ ──────► │ • Subagent pipeline │
 │ • Node 6.x/8.x     │  ERA    │ • Ivy preview→def   │  ERA    │ • MDC, Signals      │
-│ • TS 2.x            │  SHIFT  │ • Node 8→12.x      │  SHIFT  │ • Node 14→22.x     │
+│ • TS 2.x            │  SHIFT  │ • Node 8→12.x      │  SHIFT  │ • Node 14→24.x     │
 └─────────────────────┘         └─────────────────────┘         └─────────────────────┘
 ```
 
@@ -120,103 +125,85 @@ Era 1: Pre-CLI (v2→v5)          Era 2: Early CLI (v6→v11)        Era 3: Mode
 ## 🚀 Quick Start
 
 ```bash
-# 1. Plan your upgrade path
-/upgrade-plan
+# 1. Plan the path from your version to the latest
+/angular-upgrade-kit:upgrade-plan
 
-# 2. Start upgrading one version at a time
-/upgrade-to 14
+# 2. Upgrade one major at a time
+/angular-upgrade-kit:upgrade-to 22
 
 # 3. Check progress
-/upgrade-status
+/angular-upgrade-kit:upgrade-status
 
-# 4. If build fails, fix and retry
-/upgrade-fix
+# 4. After a NO-GO and manual fixes
+/angular-upgrade-kit:upgrade-fix
 ```
 
-### All Commands
+### All Skills
 
-| Command | Purpose |
-|---------|---------|
-| `/upgrade-plan` | Generate full upgrade roadmap with effort estimates |
-| `/upgrade-to <V>` | Upgrade to the next Angular version |
-| `/upgrade-mdc` | v14→v15 Material MDC migration (4 parallel workers) |
-| `/upgrade-controlflow` | v17 control flow syntax migration |
-| `/upgrade-status` | Show progress dashboard |
-| `/upgrade-fix` | Re-run build-fix-verify cycle |
-| `/upgrade-verify` | Re-run GO/NO-GO verification gate |
-| `/test-ui` | On-demand Playwright browser smoke tests |
+| Skill | Purpose |
+|-------|---------|
+| `/angular-upgrade-kit:upgrade-plan [target]` | Roadmap with Node switches, hard stops, third-party risks |
+| `/angular-upgrade-kit:upgrade-to <V> [--team]` | Upgrade exactly one major via the subagent pipeline; commits on GO |
+| `/angular-upgrade-kit:upgrade-mdc` | v14→v15 Material MDC migration (4 parallel subagents) |
+| `/angular-upgrade-kit:upgrade-controlflow` | `*ngIf/*ngFor/*ngSwitch` → `@if/@for/@switch` (v17+) |
+| `/angular-upgrade-kit:upgrade-status` | Progress dashboard (runs on Haiku) |
+| `/angular-upgrade-kit:upgrade-fix` | Re-run build → fix → test → verify |
+| `/angular-upgrade-kit:upgrade-verify` | Re-run only the GO/NO-GO gate |
+| `/angular-upgrade-kit:test-ui [port]` | On-demand Playwright smoke test |
+
+> Manual `.claude/` installs drop the prefix: `/upgrade-plan`, `/upgrade-to 22`, …
 
 ---
 
 ## 📦 Installation
 
-### Method 1: Direct Install from GitHub (Recommended)
+### Method 1: Marketplace (recommended)
 
 ```bash
-# Install directly — no marketplace registration needed
-claude plugin install https://github.com/Acheron-AI/angular-upgrade-kit
-```
-
-### Method 2: Self-Hosted Marketplace
-
-```bash
-# Register as a custom marketplace, then install
 /plugin marketplace add Acheron-AI/angular-upgrade-kit
-/plugin install angular-upgrade-kit@angular-upgrade-kit
+/plugin install angular-upgrade-kit@acheron-angular-marketplace
 ```
 
-### Method 3: Load for a Single Session
-
-```bash
-# Try it out without permanent installation
-claude --plugin-url https://github.com/Acheron-AI/angular-upgrade-kit
-```
-
-### Method 4: Clone & Install Locally
-
-```bash
-git clone https://github.com/Acheron-AI/angular-upgrade-kit.git
-cd angular-upgrade-kit
-node scripts/install.js
-```
-
-### Method 5: Direct Plugin Directory
+### Method 2: Try it from a clone (no install)
 
 ```bash
 git clone https://github.com/Acheron-AI/angular-upgrade-kit.git
 claude --plugin-dir ./angular-upgrade-kit
 ```
 
-### Method 6: Manual Copy
+### Method 3: Copy into a project (no plugin system)
 
-Copy `agents/`, `commands/`, `hooks/`, `skills/` into your project's `.claude/` directory. Merge `settings.json` and `mcp.json`.
+```bash
+git clone https://github.com/Acheron-AI/angular-upgrade-kit.git
+node angular-upgrade-kit/scripts/install.js --project /path/to/your/app   # or --global
+```
 
+The installer copies agents, skills, hooks and scripts into `.claude/`, and merges the hooks into `.claude/settings.json` without touching your own hooks.
+
+### Requirements
+
+- Claude Code with plugin support
+- Node.js (any version your Angular step needs; the hooks run on Node ≥ 14)
+- Optional: `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`, only for `--team` mode
 
 ---
 
 ## 📋 Version Compatibility Matrix
 
-| Angular | Node.js | TypeScript | Difficulty |
-|---------|---------|------------|------------|
-| 2 | ^6.9.5 | ~2.0 | 🟢 Easy |
-| 4 | ^6.9.5 | ~2.2 | 🟢 Easy |
-| 5 | ^6.9 / ^8.9 | 2.4–2.5 | 🟢 Easy |
-| **6** | ^8.9.4 | ~2.7 | **🔴 Hard** (RxJS 5→6) |
-| 7 | ^8.9 / ^10.9 | ~3.1 | 🟢 Easy |
-| 8 | ^10.9 | ~3.4 | 🟡 Medium |
-| **9** | ^10.13 / ^12.11 | 3.6–3.7 | **🟡 Medium** (Ivy default) |
-| 10 | ^10.13 / ^12.11 | ~3.9 | 🟢 Easy |
-| 11 | ^10.13 / ^12.11 | ~4.0 | 🟢 Easy |
-| 12 | ^12.14 / ^14.15 | ~4.2–4.3 | 🟡 Medium |
-| 13 | ^14 / ^16 | ~4.4 | 🟡 Medium |
-| 14 | ^14 / ^16 | ~4.6–4.7 | 🟡 Medium |
-| **15** | ^14 / ^16 / ^18 | ~4.8 | **🔴 Hard** (Material MDC) |
-| 16 | ^16 / ^18 | ~5.0 | 🟢 Easy |
-| **17** | ^18 / ^20 | ~5.2 | **🟡 Medium** (Control Flow) |
-| 18 | ^18 / ^20 | ~5.4 | 🟢 Easy |
-| 19 | ^18 / ^20 / ^22 | ~5.5–5.6 | 🟢 Easy |
-| 20 | ^20 / ^22 | ~5.8 | 🟡 Medium |
-| 21 | ^20 / ^22 | ~5.8–5.9 | 🟡 Medium |
+Full Node / TypeScript / RxJS ranges for every minor: **[compatibility.md](skills/angular-upgrade-kit/references/compatibility.md)**. It is copied from [angular.dev/reference/versions](https://angular.dev/reference/versions).
+
+| Step | Difficulty | Why |
+|------|-----------|-----|
+| v5 → v6 | 🔴 Hard | RxJS 5→6, CLI workspace, `ng update` arrives |
+| v8 → v9 | 🟡 Medium | Ivy becomes the default |
+| v11 → v13 | 🟡 Medium | Webpack 5, View Engine removed, TSLint → ESLint |
+| v14 → v15 | 🔴 Hard | Material MDC rewrite (`/upgrade-mdc`) |
+| v16 → v17 | 🟡 Medium | esbuild builder, control flow |
+| v20 → v21 | 🟡 Medium | Zoneless default, TypeScript 5.9 |
+| **v21 → v22** | 🟡 Medium | OnPush + strictTemplates defaults, TypeScript 6.0, Node ≥ 22.22, fetch HttpClient |
+| all others | 🟢 Easy | Schematics do most of the work |
+
+> Since v22, Angular ships **one major per year** (v23 ≈ June 2027).
 
 ---
 
@@ -224,49 +211,46 @@ Copy `agents/`, `commands/`, `hooks/`, `skills/` into your project's `.claude/` 
 
 ```
 angular-upgrade-kit/
-├── .claude-plugin/          # Plugin manifest & marketplace config
-├── agents/                  # 8 AI agents
-│   ├── planner.md          #   → Upgrade path planning (read-only)
-│   ├── scout.md            #   → Pre-upgrade dependency scanning (read-only)
-│   ├── upgrader.md         #   → Core ng update execution
-│   ├── builder.md          #   → Build verification
-│   ├── fixer.md            #   → Build error resolution
-│   ├── test-runner.md      #   → Unit test execution
-│   ├── ui-tester.md        #   → Playwright browser smoke tests (on-demand)
-│   └── verifier.md         #   → Final GO/NO-GO decision gate
-├── commands/                # 8 slash commands
-├── hooks/                   # 7 lifecycle hooks (Node.js, zero deps)
-│   ├── session-start.js    #   → Loads upgrade state into context
-│   ├── session-stop.js     #   → Saves session metadata
-│   ├── pre-bash-guard.js   #   → Blocks dangerous commands
-│   ├── pre-edit-guard.js   #   → Protects state files
-│   ├── post-bash-gate.js   #   → Auto-logs build failures
-│   ├── post-edit-typecheck.js # → TypeScript check after edits
-│   └── subagent-log.js     #   → Agent spawning audit trail
+├── .claude-plugin/          # plugin.json, marketplace.json, icon.png
+├── .mcp.json                # Angular CLI MCP server (read-only)
+├── agents/                  # 8 subagents (model / effort / maxTurns in frontmatter)
 ├── skills/
-│   ├── angular-upgrade-kit/ # Main skill + 18 version references (v2→v21)
-│   ├── material-mdc/        # Material MDC CSS class mapping
-│   └── rxjs7/               # RxJS 6→7 migration patterns
-├── schemas/                 # JSON schema for upgrade state
-├── scripts/                 # Interactive install script
-├── docs/                    # Architecture, hooks reference, version guide
-├── examples/                # Example project-specific module skills
-├── settings.json            # Hook configuration template
-└── mcp.json                 # MCP server configuration (Context7, Playwright, Fetch)
+│   ├── angular-upgrade-kit/ # Knowledge + references/ (19 steps + compatibility.md)
+│   ├── upgrade-plan/        # /angular-upgrade-kit:upgrade-plan
+│   ├── upgrade-to/          # /angular-upgrade-kit:upgrade-to <V> [--team]
+│   ├── upgrade-mdc/  upgrade-controlflow/  upgrade-fix/
+│   ├── upgrade-verify/  upgrade-status/  test-ui/
+│   ├── material-mdc/        # MDC class mapping & Sass theming (knowledge)
+│   └── rxjs7/               # RxJS 6→7 patterns (knowledge)
+├── hooks/
+│   ├── hooks.json           # Hook registration
+│   ├── lib/io.js            # Shared stdin/JSON helpers
+│   ├── session-start.js  session-end.js  subagent-log.js
+│   ├── pre-bash-guard.js  pre-edit-guard.js
+│   └── post-bash-gate.js  post-edit-guard.js
+├── scripts/
+│   ├── upgrade-state.js     # The only writer of upgrade/state.json
+│   ├── validate-plugin.js   # Structure / frontmatter / link checks
+│   └── install.js           # Manual install into .claude/
+├── tests/hooks.test.js      # node --test tests/hooks.test.js
+├── schemas/                 # upgrade-state JSON schema
+├── docs/  examples/
 ```
 
 ---
 
 ## 🔌 Extensibility
 
-### Adding Support for v22+
+### Adding Support for v23+
 
-When Angular v22 is released:
+When Angular v23 is released (≈ June 2027):
 
-1. Create `skills/angular-upgrade-kit/references/v21-to-v22.md`
-2. Follow the template in [CONTRIBUTING.md](CONTRIBUTING.md)
-3. Update the version table in `skills/angular-upgrade-kit/SKILL.md`
-4. Submit a PR
+1. Create `skills/angular-upgrade-kit/references/v22-to-v23.md` from the 23.0.0 changelogs. Follow [CONTRIBUTING.md](CONTRIBUTING.md)
+2. Add the row to `references/compatibility.md`, and the step to the table in `skills/angular-upgrade-kit/SKILL.md`
+3. Add v23 scout patterns to `agents/scout.md`
+4. Run `node scripts/validate-plugin.js` and `node --test tests/hooks.test.js`, then submit a PR
+
+The planner reads `npm view @angular/core dist-tags.latest`, so no version is hard-coded.
 
 ### Project-Specific Module Skills
 
@@ -278,10 +262,10 @@ For complex projects, you can add module-specific skill files that give agents d
 
 | Document | Description |
 |----------|-------------|
-| [Architecture](docs/ARCHITECTURE.md) | Plugin structure, agent teams model, hook lifecycle |
-| [How Agents Work](docs/HOW-AGENTS-WORK.md) | Agent roles, message passing, context isolation |
-| [Hooks Reference](docs/HOOKS-REFERENCE.md) | All 7 hooks with triggers, inputs, outputs |
-| [Version Reference](docs/VERSION-REFERENCE.md) | Complete v2→v21 compatibility matrix |
+| [Architecture](docs/ARCHITECTURE.md) | Plugin structure, pipeline, hook lifecycle |
+| [How Agents Work](docs/HOW-AGENTS-WORK.md) | Agent roles, models, verdict contract, team mode |
+| [Hooks Reference](docs/HOOKS-REFERENCE.md) | All hooks with events, inputs, outputs |
+| [Version Reference](docs/VERSION-REFERENCE.md) | Step-by-step guide index, v2→v22 |
 | [Settings Reference](docs/SETTINGS-REFERENCE.md) | Configuration, MCP servers, directory structure |
 | [Contributing](CONTRIBUTING.md) | How to add versions, improve agents, submit PRs |
 | [Security](SECURITY.md) | Hook data handling, no external calls, exit codes |

@@ -4,6 +4,7 @@ description: >
   RxJS 6 to 7 migration knowledge. Use when upgrading to Angular 14,
   replacing toPromise(), updating operator imports, or fixing Observable patterns.
   Triggers: "rxjs", "toPromise", "firstValueFrom", "Observable", "rxjs 7".
+user-invocable: false
 ---
 
 # RxJS 6 → 7 Migration Guide

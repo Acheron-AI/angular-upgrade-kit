@@ -1,7 +1,7 @@
 {
   "projectName": "my-angular-app",
   "current": "9",
-  "target": 21,
+  "target": 22,
   "era": 2,
   "steps": {
     "v9-to-v10": {
@@ -28,15 +28,36 @@
       "status": "in-progress",
       "startedAt": "2026-03-15T14:00:00Z"
     },
-    "v12-to-v13": { "status": "pending" },
-    "v13-to-v14": { "status": "pending" },
-    "v14-to-v15": { "status": "pending" },
-    "v15-to-v16": { "status": "pending" },
-    "v16-to-v17": { "status": "pending" },
-    "v17-to-v18": { "status": "pending" },
-    "v18-to-v19": { "status": "pending" },
-    "v19-to-v20": { "status": "pending" },
-    "v20-to-v21": { "status": "pending" }
+    "v12-to-v13": {
+      "status": "pending"
+    },
+    "v13-to-v14": {
+      "status": "pending"
+    },
+    "v14-to-v15": {
+      "status": "pending"
+    },
+    "v15-to-v16": {
+      "status": "pending"
+    },
+    "v16-to-v17": {
+      "status": "pending"
+    },
+    "v17-to-v18": {
+      "status": "pending"
+    },
+    "v18-to-v19": {
+      "status": "pending"
+    },
+    "v19-to-v20": {
+      "status": "pending"
+    },
+    "v20-to-v21": {
+      "status": "pending"
+    },
+    "v21-to-v22": {
+      "status": "pending"
+    }
   },
   "baseline": {
     "testCount": 245,
@@ -50,8 +71,9 @@
   "blockers": [
     {
       "id": 1710500000000,
-      "error": "ng build failed (exit 1)",
-      "message": "ERROR: Module not found: Error: Can't resolve '@angular/material/legacy-table'",
+      "command": "ng build --configuration production > upgrade/logs/build-app.log 2>&1",
+      "error": "ng build failed (Exit code 1)",
+      "message": "src/app/legacy/table.component.ts:3:28 - error TS2307: Cannot find module '@angular/material/legacy-table'",
       "timestamp": "2026-03-15T14:30:00Z",
       "resolved": false
     }

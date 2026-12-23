@@ -1,42 +1,25 @@
+#!/usr/bin/env node
 // hooks/pre-edit-guard.js — Angular Upgrade Kit
-// Protects state files and auto-managed files from direct edits
-const fs = require('fs');
+// PreToolUse(Edit|Write): protects lockfiles, git internals, node_modules and the
+// upgrade state/audit files. State is changed only through scripts/upgrade-state.js.
+'use strict';
+const { readInput, block } = require('./lib/io');
 
-let input = {};
-try {
-  input = JSON.parse(fs.readFileSync('/dev/stdin', 'utf8'));
-} catch(e) {
-  try {
-    const chunks = [];
-    const fd = fs.openSync(0, 'r');
-    const buf = Buffer.alloc(4096);
-    let bytesRead;
-    while ((bytesRead = fs.readSync(fd, buf, 0, buf.length)) > 0) {
-      chunks.push(buf.slice(0, bytesRead));
-    }
-    input = JSON.parse(Buffer.concat(chunks).toString('utf8'));
-  } catch(e2) {}
-}
+const input = readInput();
+const raw = (input.tool_input && (input.tool_input.file_path || input.tool_input.path)) || '';
+const filePath = raw.replace(/\\/g, '/');
 
-const filePath = input.tool_input?.file_path || '';
-
-const forbidden = [
-  'package-lock.json',
-  '.git/',
-  'node_modules/',
-  'upgrade/state.json',
-  'migration-state.json',
-  'upgrade/logs/agent-audit.jsonl',
-  'upgrade/logs/session-log.jsonl'
+const rules = [
+  { match: /(^|\/)package-lock\.json$|(^|\/)yarn\.lock$|(^|\/)pnpm-lock\.yaml$/, why: 'Lockfiles are managed by the package manager. Run npm/yarn/pnpm instead.' },
+  { match: /(^|\/)\.git\//, why: 'Git internals must not be edited.' },
+  { match: /(^|\/)node_modules\//, why: 'Never edit node_modules — fix the dependency version instead.' },
+  { match: /(^|\/)upgrade\/state\.json$|(^|\/)migration-state\.json$/, why: 'Upgrade state is managed by the kit. Use: node "<plugin>/scripts/upgrade-state.js" <show|start|complete|fail|resolve-blockers> ...' },
+  { match: /(^|\/)upgrade\/logs\/[^/]+\.jsonl$/, why: 'Audit logs are append-only and written by hooks.' }
 ];
 
-for (const f of forbidden) {
-  if (filePath.includes(f)) {
-    process.stderr.write(
-      `BLOCKED: ${filePath} is write-protected.\n` +
-      `State files are managed by hooks only. package-lock.json is managed by npm.`
-    );
-    process.exit(2);
+for (const r of rules) {
+  if (r.match.test(filePath)) {
+    block(`BLOCKED by angular-upgrade-kit: ${raw} is write-protected. ${r.why}`);
   }
 }
 process.exit(0);

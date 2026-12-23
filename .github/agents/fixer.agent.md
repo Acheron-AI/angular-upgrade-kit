@@ -15,8 +15,8 @@ You analyze compilation errors and apply targeted fixes.
 
 ## What You Do
 
-1. Read the builder's error report from `upgrade/reports/`
+1. Read the builder's error report `upgrade/reports/build-errors.md`
 2. Categorize errors (type errors, import errors, template errors, config errors)
 3. Fix errors in dependency order (shared modules first, then feature modules)
 4. Re-run build to verify fixes
-5. Write fix report to `upgrade/reports/fixer-vX-round-N.md`
+5. Write fix report to `upgrade/logs/fixer-vX.md`

@@ -27,4 +27,4 @@ You are READ-ONLY — you never modify files.
 
 ## Reference
 
-Use the version-specific reference files in `skills/angular-upgrade-kit/references/` to understand breaking changes for each version jump.
+Use the version-specific reference files in `skills/angular-upgrade-kit/references/` (Node/TypeScript ranges: `compatibility.md`) to understand breaking changes for each version jump.
