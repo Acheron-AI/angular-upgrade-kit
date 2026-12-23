@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Acheron-AI/angular-upgrade-kit/releases"><img src="https://img.shields.io/badge/version-2.0.0-blue?style=for-the-badge" alt="Version" /></a>
+  <a href="https://github.com/Acheron-AI/angular-upgrade-kit/releases"><img src="https://img.shields.io/badge/version-2.0.1-blue?style=for-the-badge" alt="Version" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green?style=for-the-badge" alt="License" /></a>
   <a href="https://angular.dev"><img src="https://img.shields.io/badge/Angular-v2%E2%80%93v22-DD0031?style=for-the-badge&logo=angular&logoColor=white" alt="Angular" /></a>
   <a href="https://docs.anthropic.com/en/docs/claude-code"><img src="https://img.shields.io/badge/Claude%20Code-Plugin-6B4FBB?style=for-the-badge&logo=data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJ3aGl0ZSI+PHBhdGggZD0iTTEyIDJDNi40OCAyIDIgNi40OCAyIDEyczQuNDggMTAgMTAgMTAgMTAtNC40OCAxMC0xMFMxNy41MiAyIDEyIDJ6Ii8+PC9zdmc+" alt="Claude Code" /></a>
