@@ -1,6 +1,6 @@
 {
   "name": "angular-upgrade-kit",
   "displayName": "Angular Upgrade Kit",
-  "description": "AI Agent Teams for upgrading Angular apps across ANY major version (v2 to v21+). 8 specialized agents, 18 version reference files, deterministic hooks, and MCP integrations.",
+  "description": "Subagent pipeline for upgrading Angular apps one major at a time (v2 to v22). 8 agents with right-sized models (haiku/sonnet/opus), 19 step references sourced from official changelogs, deterministic safety hooks, and the Angular CLI MCP server.",
   "publisher": "Acheron-AI"
 }

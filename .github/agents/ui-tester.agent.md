@@ -18,7 +18,7 @@ You verify the app renders correctly in a browser after an upgrade.
 2. Run Playwright tests or manual browser checks
 3. Verify: app loads, no console errors, key routes render
 4. Take screenshots of key pages
-5. Write report to `upgrade/reports/ui-test-vX.md`
+5. Write report to `upgrade/reports/ui-smoke-vX.md`
 
 ## Important
 

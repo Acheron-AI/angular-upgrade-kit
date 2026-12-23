@@ -1,119 +1,79 @@
 # Architecture
 
-## Plugin Structure
+## Components
+
+| Component | Location | Loaded by Claude Code as |
+|-----------|----------|--------------------------|
+| Manifest | `.claude-plugin/plugin.json` | Plugin metadata |
+| Marketplace | `.claude-plugin/marketplace.json` | `/plugin marketplace add` |
+| Subagents | `agents/*.md` | `angular-upgrade-kit:<name>` |
+| Skills | `skills/*/SKILL.md` | `/angular-upgrade-kit:<name>`, plus model-invoked knowledge |
+| Hooks | `hooks/hooks.json` → `hooks/*.js` | Lifecycle hooks |
+| MCP | `.mcp.json` | `angular-cli` server |
+| State CLI | `scripts/upgrade-state.js` | Called by skills via `${CLAUDE_PLUGIN_ROOT}` |
+
+## Layers
 
 ```
-angular-upgrade-kit/
-├── .claude-plugin/
-│   ├── plugin.json          # Plugin manifest (name, version, metadata)
-│   └── marketplace.json     # Marketplace catalog for distribution
-├── agents/                  # 8 specialized AI agents
-│   ├── planner.md          # Upgrade path planning (read-only)
-│   ├── scout.md            # Pre-upgrade dependency scanning (read-only)
-│   ├── upgrader.md         # Core ng update execution
-│   ├── builder.md          # Build verification
-│   ├── fixer.md            # Build error resolution
-│   ├── test-runner.md      # Unit test execution
-│   ├── ui-tester.md        # Playwright browser smoke tests (on-demand)
-│   └── verifier.md         # Final GO/NO-GO decision gate
-├── commands/                # 8 slash commands
-│   ├── upgrade-plan.md     # /upgrade-plan — Full path planning
-│   ├── upgrade-to.md       # /upgrade-to — Main upgrade pipeline
-│   ├── upgrade-mdc.md      # /upgrade-mdc — v14→v15 Material MDC
-│   ├── upgrade-fix.md      # /upgrade-fix — Re-run build-fix cycle
-│   ├── upgrade-status.md   # /upgrade-status — Progress dashboard
-│   ├── upgrade-verify.md   # /upgrade-verify — Re-run verification
-│   ├── upgrade-controlflow.md # /upgrade-controlflow — v17 control flow
-│   └── test-ui.md          # /test-ui — On-demand browser tests
-├── hooks/                   # 7 lifecycle hooks
-│   ├── session-start.js    # Loads upgrade context
-│   ├── session-stop.js     # Saves session metadata
-│   ├── pre-bash-guard.js   # Blocks dangerous commands
-│   ├── pre-edit-guard.js   # Protects state files
-│   ├── post-bash-gate.js   # Auto-logs build failures
-│   ├── post-edit-typecheck.js # TypeScript check after edits
-│   └── subagent-log.js     # Agent spawning audit trail
-├── skills/                  # Knowledge base
-│   ├── angular-upgrade-kit/ # Main skill + 19 version references
-│   ├── material-mdc/       # Material MDC CSS mapping
-│   └── rxjs7/              # RxJS 6→7 migration patterns
-├── schemas/                 # JSON schemas
-├── scripts/                 # Install script
-├── docs/                    # Documentation
-├── examples/                # Example project-specific skills
-├── settings.json            # Hook configuration template
-└── mcp.json                 # MCP server configuration
+┌──────────────────────────────────────────────────────────────┐
+│ Skills (what the user runs)                                  │
+│ upgrade-plan · upgrade-to · upgrade-mdc · upgrade-fix · ...  │
+│ The main session orchestrates: preflight → delegate → commit │
+├──────────────────────────────────────────────────────────────┤
+│ Subagents (isolated context, one verdict line each)          │
+│ planner · scout · upgrader · builder · fixer · test-runner   │
+│ verifier · ui-tester                                         │
+├──────────────────────────────────────────────────────────────┤
+│ Knowledge                                                    │
+│ references/vX-to-vY.md · compatibility.md · material-mdc ·   │
+│ rxjs7 · Angular CLI MCP (search_documentation)               │
+├──────────────────────────────────────────────────────────────┤
+│ Deterministic guard rails (hooks, no LLM)                    │
+│ pre-bash-guard · pre-edit-guard · post-bash-gate ·           │
+│ post-edit-guard · session-start/end · subagent-log           │
+├──────────────────────────────────────────────────────────────┤
+│ State on disk                                                │
+│ upgrade/state.json (scripts/upgrade-state.js only) ·         │
+│ upgrade/reports/*.md · upgrade/logs/*                        │
+└──────────────────────────────────────────────────────────────┘
 ```
 
-## Three-Era Strategy
+## Why subagents rather than Agent Teams by default
 
-Angular upgrades span three distinct eras with different tooling:
+| | Subagent pipeline (default) | Agent Team (`--team`) |
+|---|---|---|
+| Status | Stable | Experimental; needs `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` |
+| Platforms | Any terminal or IDE, including Windows | Split panes need tmux or iTerm2 (on Windows: WSL) |
+| Cost | Each agent returns only a summary | Every teammate is a full session; several times the tokens |
+| Coordination | The orchestrator routes verdicts | Teammates message each other |
+| Fit | The steps are strictly sequential anyway | Watching agents live, demos |
 
-```
-Era 1: Pre-CLI (v2→v5)          Era 2: Early CLI (v6→v11)        Era 3: Modern (v12→v21+)
-┌─────────────────────┐         ┌─────────────────────┐         ┌─────────────────────┐
-│ • Manual pkg edits  │         │ • ng update works   │         │ • Full schematics   │
-│ • No schematics     │  v5→v6  │ • View Engine era   │ v11→v12 │ • Ivy-only          │
-│ • SystemJS/Webpack  │ ──────> │ • RxJS 5→6 → 6→7   │ ──────> │ • Agent Teams       │
-│ • Node 6.x/8.x     │  ERA    │ • Ivy preview→def   │  ERA    │ • MDC, Signals      │
-│ • TS 2.x            │  SHIFT  │ • Node 8→12.x      │  SHIFT  │ • Node 14→22.x     │
-└─────────────────────┘         └─────────────────────┘         └─────────────────────┘
-```
+An upgrade step is a chain (scout → upgrade → build → fix → test → verify) with no useful parallelism. Teams add cost without saving time there. The only parallel phase, the four MDC workers in v15, uses parallel subagents.
 
-## Agent Teams Model
-
-The upgrade pipeline uses Claude Code's Agent Teams feature to run multiple agents in parallel tmux panes:
+## Data flow for one step
 
 ```
-┌─────────────────────────────────────────────────────────┐
-│                  TMUX SESSION                            │
-├──────────────┬──────────────┬──────────────┬────────────┤
-│   @planner   │   @scout     │  @upgrader   │  @builder  │
-│   (plan)     │   (scan)     │  (ng update) │  (compile) │
-│              │              │              │            │
-│ Roadmap      │ Deps audit   │ Core update  │ Lib build  │
-│ Risk map     │ Patterns     │ Fixes apply  │ App build  │
-│ Node matrix  │ Compat check │ Config patch │ Error fix  │
-│              │              │              │ Tests run  │
-│  ROADMAP ──> │  CLEAR ────> │ APPLIED ───> │ PASSED     │
-└──────────────┴──────────────┴──────────────┴────────────┘
-                                                    │
-                                              ┌─────┴──────┐
-                                              │ @verifier  │
-                                              │ GO/NO-GO   │
-                                              │ git commit │
-                                              └────────────┘
+upgrade-to 22
+  ├─ upgrade-state.js start 22
+  ├─ scout       → upgrade/reports/scout-v22.md        → "CLEAR"
+  ├─ upgrader    → upgrade/logs/ng-update-*-v22.log    → "UPGRADE_APPLIED"
+  ├─ builder     → upgrade/logs/build-*.log
+  │                upgrade/reports/build-v22.md        → "BUILD_FAILED_APP"
+  │     └ hook post-bash-gate (PostToolUseFailure) → blocker in state.json + build-errors.md
+  ├─ fixer       → upgrade/logs/fixer-v22.md           → "FIXES_APPLIED 4"
+  ├─ builder     →                                     → "BUILD_PASSED"
+  │     └ upgrade-state.js resolve-blockers
+  ├─ test-runner → upgrade/reports/tests-v22.md        → "TESTS_PASSED"
+  ├─ verifier    → upgrade/reports/verdict-v22.md      → "GO"
+  └─ git commit + upgrade-state.js complete 22
 ```
 
-## Hook Lifecycle
+## Token budget principles
 
-```
-Session Start
-    │
-    ├─ session-start.js → Loads upgrade/state.json into context
-    │
-    ├─ [User or Agent runs command]
-    │   │
-    │   ├─ pre-bash-guard.js → Blocks dangerous bash commands
-    │   ├─ pre-edit-guard.js → Protects state files from edits
-    │   │
-    │   ├─ [Command executes]
-    │   │
-    │   ├─ post-bash-gate.js → Auto-logs build failures as blockers
-    │   └─ post-edit-typecheck.js → Runs tsc after .ts edits
-    │
-    ├─ [Agent spawned]
-    │   └─ subagent-log.js → Audit trail for agent activity
-    │
-Session Stop
-    └─ session-stop.js → Saves session metadata, git state
-```
-
-## State Management
-
-All upgrade state is stored in `upgrade/state.json`:
-- Created automatically on first `/upgrade-to` run
-- Updated by hooks (blockers, session timestamps)
-- Updated by commands (step completion, test results)
-- Protected from direct edits by `pre-edit-guard.js`
-- Schema defined in `schemas/upgrade-state.schema.json`
+1. **Right model per job.** Haiku scans and runs, Sonnet applies and judges, Opus only fixes.
+2. **Files, not messages.** Agents pass report paths, never contents.
+3. **Logs stay on disk.** Commands redirect to `upgrade/logs/`. Hooks and agents feed back at most about 40 error lines.
+4. **One reference file per step.** The planner reads only the headings.
+5. **Silent when irrelevant.** Hooks emit nothing outside Angular projects.
+6. **Hard caps.** Every agent has `maxTurns`, and the fix loop runs at most 3 cycles (5 for MDC).
+7. **Fresh session per version** (`/clear`). State is on disk, so nothing is lost.

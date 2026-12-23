@@ -19,8 +19,8 @@ You are READ-ONLY — you never modify files.
 2. Check each dependency against the target Angular version compatibility
 3. Scan source files for deprecated API patterns that will break
 4. Report risks categorized as BLOCKER, WARNING, or INFO
-5. Write a structured report to `upgrade/reports/scout-vX-to-vY.md`
+5. Write a structured report to `upgrade/reports/scout-vY.md` (Y = target) ending with `Verdict: CLEAR|BLOCKED|UNKNOWN`
 
 ## Reference
 
-Use the version-specific reference files in `skills/angular-upgrade-kit/references/` to know which APIs are deprecated/removed in each version.
+Use the version-specific reference file `skills/angular-upgrade-kit/references/vX-to-vY.md` and `compatibility.md` to know which APIs are deprecated/removed in each version.

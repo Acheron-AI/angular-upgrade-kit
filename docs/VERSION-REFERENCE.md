@@ -1,67 +1,40 @@
 # Version Reference Guide
 
-## Complete Angular Version Matrix
+Node.js, TypeScript and RxJS ranges for every release are in **[skills/angular-upgrade-kit/references/compatibility.md](../skills/angular-upgrade-kit/references/compatibility.md)**, which is copied from [angular.dev/reference/versions](https://angular.dev/reference/versions). That file is the only place the ranges are maintained.
 
-| Angular | Release | Node.js | TypeScript | Era | ng update | Key Change |
-|---------|---------|---------|------------|-----|-----------|------------|
-| **2** | Sep 2016 | ^6.9.5 | ~2.0 | Pre-CLI | ❌ | Initial release |
-| **4** | Mar 2017 | ^6.9.5 | ~2.2 | Pre-CLI | ❌ | Animations pkg, ng-template |
-| **5** | Nov 2017 | ^6.9 / ^8.9 | 2.4–2.5 | Pre-CLI | ❌ | HttpClient, Build Optimizer |
-| **6** | May 2018 | ^8.9.4 | ~2.7 | Early CLI | ✅ | **ng update introduced!** RxJS 6 |
-| **7** | Oct 2018 | ^8.9 / ^10.9 | ~3.1 | Early CLI | ✅ | CLI prompts, Renderer removed |
-| **8** | May 2019 | ^10.9 | ~3.4 | Early CLI | ✅ | Ivy preview, lazy imports |
-| **9** | Feb 2020 | ^10.13 / ^12.11 | 3.6–3.7 | Early CLI | ✅ | **Ivy default**, AOT default |
-| **10** | Jun 2020 | ^10.13 / ^12.11 | ~3.9 | Early CLI | ✅ | IE 9/10 removed, strict mode |
-| **11** | Nov 2020 | ^10.13 / ^12.11 | ~4.0 | Early CLI | ✅ | HMR, TSLint deprecated |
-| **12** | May 2021 | ^12.14 / ^14.15 | ~4.2–4.3 | Modern | ✅ | Webpack 5, Ivy-only libs |
-| **13** | Nov 2021 | ^14 / ^16 | ~4.4 | Modern | ✅ | **View Engine removed** |
-| **14** | Jun 2022 | ^14 / ^16 | ~4.6–4.7 | Modern | ✅ | **RxJS 7 required**, Typed Forms |
-| **15** | Nov 2022 | ^14 / ^16 / ^18 | ~4.8 | Modern | ✅ | **Material MDC rewrite** |
-| **16** | May 2023 | ^16 / ^18 | ~5.0 | Modern | ✅ | ngcc removed, Signals preview |
-| **17** | Nov 2023 | ^18 / ^20 | ~5.2 | Modern | ✅ | **Control flow** @if/@for |
-| **18** | May 2024 | ^18 / ^20 | ~5.4 | Modern | ✅ | Functional guards, Signals stable |
-| **19** | Nov 2024 | ^18 / ^20 / ^22 | ~5.5–5.6 | Modern | ✅ | Standalone default |
-| **20** | May 2025 | ^20 / ^22 | ~5.8 | Modern | ✅ | Karma removed |
-| **21** | Nov 2025 | ^20 / ^22 | ~5.8–5.9 | Modern | ✅ | Zoneless, Vitest |
+## Steps
 
-## Reference Files
+| Step | Released | Era | Reference | Key change |
+|------|----------|-----|-----------|------------|
+| v2 → v4 | 2017-03 | Pre-CLI | [v2-to-v4](../skills/angular-upgrade-kit/references/v2-to-v4.md) | Animations package, `ng-template` (v3 was skipped) |
+| v4 → v5 | 2017-11 | Pre-CLI | [v4-to-v5](../skills/angular-upgrade-kit/references/v4-to-v5.md) | `HttpClient` replaces `Http` |
+| v5 → v6 | 2018-05 | Early CLI | [v5-to-v6](../skills/angular-upgrade-kit/references/v5-to-v6.md) | **`ng update` arrives**, RxJS 6 |
+| v6 → v7 | 2018-10 | Early CLI | [v6-to-v7](../skills/angular-upgrade-kit/references/v6-to-v7.md) | CLI prompts, Renderer removed |
+| v7 → v8 | 2019-05 | Early CLI | [v7-to-v8](../skills/angular-upgrade-kit/references/v7-to-v8.md) | Dynamic `import()` lazy routes, `ViewChild` static flag |
+| v8 → v9 | 2020-02 | Early CLI | [v8-to-v9](../skills/angular-upgrade-kit/references/v8-to-v9.md) | **Ivy default** |
+| v9 → v10 | 2020-06 | Early CLI | [v9-to-v10](../skills/angular-upgrade-kit/references/v9-to-v10.md) | IE 9/10 dropped, strict mode option |
+| v10 → v11 | 2020-11 | Early CLI | [v10-to-v11](../skills/angular-upgrade-kit/references/v10-to-v11.md) | TSLint deprecated, HMR |
+| v11 → v12 | 2021-05 | Modern | [v11-to-v12](../skills/angular-upgrade-kit/references/v11-to-v12.md) | Webpack 5, Ivy-only libraries |
+| v12 → v13 | 2021-11 | Modern | [v12-to-v13](../skills/angular-upgrade-kit/references/v12-to-v13.md) | View Engine removed |
+| v13 → v14 | 2022-06 | Modern | [v13-to-v14](../skills/angular-upgrade-kit/references/v13-to-v14.md) | Typed Forms, RxJS 7 recommended |
+| v14 → v15 | 2022-11 | Modern | [v14-to-v15](../skills/angular-upgrade-kit/references/v14-to-v15.md) | **Material MDC rewrite** (`/upgrade-mdc`) |
+| v15 → v16 | 2023-05 | Modern | [v15-to-v16](../skills/angular-upgrade-kit/references/v15-to-v16.md) | ngcc removed, signals preview |
+| v16 → v17 | 2023-11 | Modern | [v16-to-v17](../skills/angular-upgrade-kit/references/v16-to-v17.md) | `@if`/`@for` control flow, esbuild |
+| v17 → v18 | 2024-05 | Modern | [v17-to-v18](../skills/angular-upgrade-kit/references/v17-to-v18.md) | Signals stable, `HttpClientModule` deprecated |
+| v18 → v19 | 2024-11 | Modern | [v18-to-v19](../skills/angular-upgrade-kit/references/v18-to-v19.md) | Standalone default |
+| v19 → v20 | 2025-05-28 | Modern | [v19-to-v20](../skills/angular-upgrade-kit/references/v19-to-v20.md) | `TestBed.get`/`InjectFlags` removed, `*ngIf` deprecated |
+| v20 → v21 | 2025-11-19 | Modern | [v20-to-v21](../skills/angular-upgrade-kit/references/v20-to-v21.md) | Zoneless default, TypeScript 5.9 |
+| **v21 → v22** | **2026-06-03** | Modern | [v21-to-v22](../skills/angular-upgrade-kit/references/v21-to-v22.md) | **OnPush default**, strictTemplates default, TypeScript 6.0, Node ≥ 22.22 |
+| v22 → v23 | ~2027-06 | — | not yet | Announced so far: server-side XHR removal in `@angular/platform-server` |
 
-All 19 version reference files are in `skills/angular-upgrade-kit/references/`:
+## Release cadence and support (from v22)
+- One major release a year, with 4–6 minor releases.
+- 12 months of active support, then 12 months of LTS.
+- A deprecated API survives at least one major release.
+- As of 2026-12: **v22 is active**, **v21 is LTS**, and v20 and older are EOL.
 
-| File | Transition | Difficulty |
-|------|-----------|------------|
-| `v2-to-v4.md` | v2→v4 (v3 skipped) | 🟢 Easy |
-| `v4-to-v5.md` | v4→v5 | 🟢 Easy |
-| `v5-to-v6.md` | v5→v6 | 🔴 Hard (ERA TRANSITION) |
-| `v6-to-v7.md` | v6→v7 | 🟢 Easy |
-| `v7-to-v8.md` | v7→v8 | 🟡 Medium |
-| `v8-to-v9.md` | v8→v9 | 🟡 Medium (Ivy default) |
-| `v9-to-v10.md` | v9→v10 | 🟢 Easy |
-| `v10-to-v11.md` | v10→v11 | 🟢 Easy |
-| `v11-to-v12.md` | v11→v12 | 🟡 Medium (ERA TRANSITION) |
-| `v12-to-v13.md` | v12→v13 | 🟡 Medium (View Engine removed) |
-| `v13-to-v14.md` | v13→v14 | 🟡 Medium (RxJS 7 required) |
-| `v14-to-v15.md` | v14→v15 | 🔴 Hard (Material MDC) |
-| `v15-to-v16.md` | v15→v16 | 🟢 Easy |
-| `v16-to-v17.md` | v16→v17 | 🟡 Medium (Control flow) |
-| `v17-to-v18.md` | v17→v18 | 🟢 Easy |
-| `v18-to-v19.md` | v18→v19 | 🟢 Easy |
-| `v19-to-v20.md` | v19→v20 | 🟡 Medium (Karma removed) |
-| `v20-to-v21.md` | v20→v21 | 🟡 Medium (Zoneless) |
-
-## Hard Stops
-
-These upgrades need extra attention:
-
-1. **v5→v6** — First ng update, RxJS 5→6, workspace format migration
-2. **v8→v9** — Ivy becomes default, AOT compilation default
-3. **v12→v13** — View Engine completely removed, TSLint→ESLint mandatory
-4. **v14→v15** — Complete Material MDC rewrite (biggest single upgrade)
-5. **v16→v17** — Control flow syntax migration (*ngIf→@if)
-
-## Adding New Versions
-
-When Angular v22 (or later) is released, add a new file:
-`skills/angular-upgrade-kit/references/v21-to-v22.md`
-
-Follow the template in `CONTRIBUTING.md` and update this document's version matrix.
+## Rules the pipeline enforces
+1. **One major at a time.** `upgrade-state.js start` refuses skips. v2 → v4 is the only jump, because v3 never existed.
+2. **Node first.** The scout blocks a step when the active Node version does not satisfy the target. Use the switch points in compatibility.md.
+3. **No reference, no upgrade.** `/upgrade-to` stops when `references/v{FROM}-to-v{TO}.md` is missing.
+4. **Modernisation is separate.** Control flow, zoneless, Vitest, `@Service()` and removing `Eager` each go in their own commit, after the step is green.

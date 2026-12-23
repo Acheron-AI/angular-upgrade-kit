@@ -1,44 +1,90 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "Angular Upgrade State",
-  "description": "Tracks upgrade progress for an Angular project managed by the Angular Upgrade Kit plugin",
+  "description": "Upgrade progress for an Angular project managed by the Angular Upgrade Kit. Written only by scripts/upgrade-state.js and the kit hooks.",
   "type": "object",
-  "required": ["projectName", "current", "target"],
+  "required": [
+    "projectName",
+    "current",
+    "target"
+  ],
   "properties": {
     "projectName": {
       "type": "string",
       "description": "Name from package.json"
     },
     "current": {
-      "type": ["string", "integer"],
-      "description": "Current Angular major version (e.g., '16' or 16)"
+      "type": [
+        "string",
+        "integer"
+      ],
+      "description": "Current Angular major version (e.g. 21)"
     },
     "target": {
-      "type": ["string", "integer"],
-      "description": "Target Angular major version (e.g., '21' or 21)"
+      "type": [
+        "string",
+        "integer"
+      ],
+      "description": "Target Angular major version (e.g. 22)"
     },
     "era": {
       "type": "integer",
-      "enum": [1, 2, 3],
+      "enum": [
+        1,
+        2,
+        3
+      ],
       "description": "1 = Pre-CLI (v2-v5), 2 = Early CLI (v6-v11), 3 = Modern (v12+)"
     },
     "steps": {
       "type": "object",
-      "description": "Step progress keyed by version transition (e.g., 'v16-to-v17')",
+      "description": "Step progress keyed by version transition (e.g. 'v21-to-v22')",
       "additionalProperties": {
         "type": "object",
         "properties": {
           "status": {
             "type": "string",
-            "enum": ["pending", "in-progress", "completed", "failed"]
+            "enum": [
+              "pending",
+              "in-progress",
+              "completed",
+              "failed"
+            ]
           },
-          "startedAt": { "type": "string", "format": "date-time" },
-          "completedAt": { "type": "string", "format": "date-time" },
-          "commitSha": { "type": "string" },
-          "buildPassed": { "type": "boolean" },
-          "testsPassed": { "type": "boolean" },
-          "testsPassRate": { "type": "number" },
-          "bundleSize": { "type": "string" }
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "completedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "commitSha": {
+            "type": "string"
+          },
+          "buildPassed": {
+            "type": "boolean"
+          },
+          "testsPassed": {
+            "type": "boolean"
+          },
+          "testsPassRate": {
+            "type": "number"
+          },
+          "bundleSize": {
+            "type": "string"
+          },
+          "failedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reason": {
+            "type": "string",
+            "description": "One-line reason for a failed step"
+          },
+          "testCount": {
+            "type": "integer"
+          }
         }
       }
     },
@@ -46,13 +92,27 @@
       "type": "object",
       "description": "Baseline measurements from the start of the upgrade journey",
       "properties": {
-        "testCount": { "type": "integer" },
-        "bundleSize": { "type": "string" },
-        "componentCount": { "type": "integer" },
-        "serviceCount": { "type": "integer" },
-        "moduleCount": { "type": "integer" },
-        "nodeVersion": { "type": "string" },
-        "typescriptVersion": { "type": "string" }
+        "testCount": {
+          "type": "integer"
+        },
+        "bundleSize": {
+          "type": "string"
+        },
+        "componentCount": {
+          "type": "integer"
+        },
+        "serviceCount": {
+          "type": "integer"
+        },
+        "moduleCount": {
+          "type": "integer"
+        },
+        "nodeVersion": {
+          "type": "string"
+        },
+        "typescriptVersion": {
+          "type": "string"
+        }
       }
     },
     "blockers": {
@@ -61,16 +121,42 @@
       "items": {
         "type": "object",
         "properties": {
-          "id": { "type": "integer" },
-          "error": { "type": "string" },
-          "message": { "type": "string" },
-          "timestamp": { "type": "string", "format": "date-time" },
-          "resolved": { "type": "boolean" }
+          "id": {
+            "type": "integer"
+          },
+          "error": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "resolved": {
+            "type": "boolean"
+          },
+          "command": {
+            "type": "string",
+            "description": "The ng command that failed"
+          },
+          "resolvedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
         }
       }
     },
-    "lastSessionEnd": { "type": "string", "format": "date-time" },
-    "lastBranch": { "type": "string" },
-    "lastCommit": { "type": "string" }
+    "lastSessionEnd": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "lastBranch": {
+      "type": "string"
+    },
+    "lastCommit": {
+      "type": "string"
+    }
   }
 }

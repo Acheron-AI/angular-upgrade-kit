@@ -5,6 +5,52 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.0] — 2026-12-23
+
+Angular 22 support, a plugin layout that current Claude Code actually loads, and a cheaper default pipeline.
+
+### ⚠️ Breaking
+- **Slash commands are now namespaced skills**: `/angular-upgrade-kit:upgrade-to 22` and so on (manual `.claude/` installs keep the bare names). `commands/` was removed.
+- **Subagents are the default pipeline.** Agent Teams (tmux) are opt-in with `--team`.
+- **Upgrade state is changed only through `scripts/upgrade-state.js`.** Direct edits to `upgrade/state.json` stay blocked.
+- Root `settings.json` and `mcp.json` were removed. Use `hooks/hooks.json` and `.mcp.json`.
+
+### Added
+- `references/v21-to-v22.md` for Angular 22 (released 2026-06-03): TypeScript 6.0, Node ≥ 22.22, OnPush and strictTemplates defaults, fetch HttpClient, SSR host validation, router defaults, removed core APIs, and Material/CDK/Aria changes.
+- `references/compatibility.md`: Node/TypeScript/RxJS ranges for every version, copied from angular.dev, plus the Node switch points.
+- The Angular CLI MCP server (`@angular/cli mcp --read-only`), with version-aware docs and the `onpush_zoneless_migration` tool.
+- `scripts/upgrade-state.js` (`init`, `start`, `complete`, `fail`, `resolve-blockers`, `baseline`, `show`).
+- `scripts/validate-plugin.js` and `tests/hooks.test.js`. CI now runs them on Linux, Windows and macOS.
+- Per-agent `model`, `effort` and `maxTurns`:
+  - haiku: scout, builder, test-runner
+  - sonnet: planner, upgrader, verifier, ui-tester
+  - opus: fixer
+- A verdict-line contract for every agent.
+- `post-edit-guard` hook, which flags newly added `@ts-ignore` / `as any`.
+
+### Fixed
+- **Hooks were never loaded.** They were in a root `settings.json`, written as plain strings, and used the non-existent events `SessionStop` and `SubagentSpawn`. They now use `hooks/hooks.json` with `SessionEnd`, `SubagentStart`/`SubagentStop` and `PostToolUseFailure`.
+- **The build gate never fired**, because failed Bash commands arrive as `PostToolUseFailure`, and because `| tee` hid the exit code.
+- **Hook messages Claude could not see.** Messages went to stderr on exit 0, and SessionStart context used the wrong shape.
+- **The skill's `tools:` field was ignored.** It is now `allowed-tools:`.
+- **MCP:** `@anthropic-ai/mcp-playwright` and `@anthropic-ai/mcp-fetch` don't exist, and the undocumented `disabled`/`description` fields were removed. Playwright is now an opt-in (`@playwright/mcp`).
+- **The scout could not write its report or check peer dependencies**, and it read a reference file path that does not exist.
+- **Blockers could never be cleared**, because `state.json` edits are blocked. They are now cleared with `resolve-blockers`.
+- The edit guard missed Windows paths. A PowerShell notification interpolated command text, and SessionEnd ran slow work over its 1.5 s budget.
+- **Reference content:**
+  - v19→v20 wrongly said Karma, View Engine and `@angular/upgrade` were removed.
+  - v20→v21 gave the wrong TypeScript range and used a non-existent `karma-to-vitest` schematic and an invented Signal Forms API.
+  - Class-based guards were marked "removed".
+  - `ComponentFactoryResolver` was listed as removed in v15; it was removed in v22.
+  - RxJS 7 was called "mandatory" for v14.
+  - Client-specific counts and stale status headers were removed.
+
+### Token efficiency
+- Hooks are silent outside Angular projects, and the session context is at most 10 lines.
+- Build, test and `ng update` output stays in `upgrade/logs/`, and only error digests (40 lines at most) reach the model.
+- The orchestrator passes file paths instead of contents and acts on verdict lines.
+- `/upgrade-status` runs on haiku, the ui-tester uses text snapshots, and the old per-edit `npx tsc` hook was removed.
+
 ## [1.0.0] — 2026-06-01
 
 ### Initial Release

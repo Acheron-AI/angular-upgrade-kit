@@ -1,105 +1,55 @@
-# How Agents Work
+# How the Agents Work
 
-## What Are Agent Teams?
+Each agent is a Claude Code **subagent**: a markdown file in `agents/` whose frontmatter sets its tools, model, effort and turn cap. A subagent runs in its own context window and returns one final message to the orchestrating skill.
 
-Claude Code's Agent Teams feature lets you run multiple AI agents in parallel, each in its own tmux pane. Each agent has:
-- **Isolated context** (200K tokens per agent)
-- **Specialized tools** (some agents are read-only, others can edit)
-- **Message passing** between agents
-- **Visual monitoring** via tmux split panes
+## Roster
 
-## Agent Roles
+| Agent | Model / effort | maxTurns | Writes | Verdict line |
+|-------|----------------|----------|--------|--------------|
+| planner | sonnet / medium | 30 | `upgrade/plan.md` | `PLAN_READY <n> steps` |
+| scout | haiku / low | 30 | `reports/scout-v{V}.md` | `CLEAR` · `BLOCKED` · `UNKNOWN` |
+| upgrader | sonnet / medium | 60 | source changes, `logs/upgrader-v{V}.md` | `UPGRADE_APPLIED` · `UPGRADE_FAILED <why>` |
+| builder | haiku / low | 20 | `reports/build-v{V}.md`, `reports/build-errors.md` | `BUILD_PASSED` · `BUILD_FAILED_LIB <name>` · `BUILD_FAILED_APP` |
+| fixer | **opus / high** | 80 | source fixes, `logs/fixer-v{V}.md`, `reports/manual-fixes.md` | `FIXES_APPLIED <n>` · `NEEDS_HUMAN` |
+| test-runner | haiku / low | 20 | `reports/tests-v{V}.md` | `TESTS_PASSED` · `TESTS_PARTIAL` · `TESTS_FAILED` |
+| verifier | sonnet / medium | 15 | `reports/verdict-v{V}.md` | `GO` · `NO-GO` · `CONDITIONAL` |
+| ui-tester | sonnet / low | 40 | `reports/ui-smoke-v{V}.md` | `UI_PASSED` · `UI_DEGRADED` · `UI_BROKEN` |
 
-### @planner (Read-Only)
-**Purpose**: Analyze the full upgrade path before starting
-**Tools**: Read, Bash, Grep, Glob
-**Output**: `upgrade/plan.md` with complete roadmap
+## The verdict contract
 
-### @scout (Read-Only)
-**Purpose**: Scan for breaking patterns before each version upgrade
-**Tools**: Read, Grep, Glob
-**Output**: `upgrade/reports/scout-v{N}.md` with CLEAR or BLOCKED verdict
+Every agent's final message has a fixed shape:
+- **Line 1** is the verdict token from the table above.
+- **Then at most about 10 lines**: counts, key findings, and the report path.
 
-### @upgrader (Read-Write)
-**Purpose**: Execute `ng update` and apply version-specific fixes
-**Tools**: Read, Write, Edit, Bash
-**Output**: `upgrade/logs/upgrader-v{N}.log`
-**Waits for**: @scout CLEAR message
+The orchestrator branches on line 1 alone. It opens a report file only when it needs a detail for the user. This is what keeps a 12-version journey affordable: the main session never holds build logs, diffs, or other agents' reasoning.
 
-### @builder (Read-Only + Bash)
-**Purpose**: Build libraries then app, report results
-**Tools**: Bash, Read
-**Output**: `upgrade/reports/build-v{N}.md`
-**Waits for**: @upgrader UPGRADE_APPLIED message
+## Why these models
 
-### @fixer (Read-Write)
-**Purpose**: Fix build errors identified by @builder
-**Tools**: Read, Write, Edit, Bash, Grep, Glob
-**Output**: `upgrade/logs/fixer.log`
-**Used by**: @builder internally (up to 3 fix-build cycles)
+- **haiku** is for the scout, builder and test-runner. They run commands, grep, count and summarise, and the reference file tells them exactly what to look for.
+- **sonnet** is for the planner, upgrader, verifier and ui-tester. They follow a written procedure with some judgment: applying documented BEFORE/AFTER fixes, weighing GO/NO-GO, reading UI snapshots.
+- **opus** is for the fixer. Build errors after a major upgrade cascade, and finding the one root cause behind 40 errors is a reasoning problem. A correct first fix avoids extra build cycles, and each cycle costs more than the price gap between models.
+- **fable** is not used by default. It costs about twice as much as Opus. If the fixer returns `NEEDS_HUMAN` on a hard step, you can re-run it with that model as a manual escalation.
 
-### @test-runner (Bash Only)
-**Purpose**: Run unit tests and categorize results
-**Tools**: Bash, Read
-**Output**: `upgrade/reports/tests-v{N}.md`
+Aliases always resolve to the newest model in each family. Overrides:
 
-### @ui-tester (On-Demand, Browser)
-**Purpose**: Playwright browser smoke tests
-**Tools**: Read, Bash, Playwright MCP
-**Output**: `upgrade/reports/ui-smoke-v{N}.md` + screenshots
-**Trigger**: Manual via `/test-ui` command
+| Goal | Setting |
+|------|---------|
+| Everything on one model | `CLAUDE_CODE_SUBAGENT_MODEL=sonnet` + `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1` |
+| Lower or raise effort everywhere | `CLAUDE_CODE_EFFORT_LEVEL=low` / `high` |
+| Change a single agent | Edit its `model:` / `effort:` frontmatter |
 
-### @verifier (Read-Only)
-**Purpose**: Final GO/NO-GO decision
-**Tools**: Read, Bash
-**Output**: `upgrade/reports/verdict-v{N}.md`
+## Team mode (`/angular-upgrade-kit:upgrade-to <V> --team`)
 
-## Pipeline Flow
+This is an opt-in. It spawns `scout`, `upgrader` and `builder` as teammates of an experimental Agent Team. They message each other directly (scout → upgrader: CLEAR; upgrader → builder: UPGRADE_APPLIED), and with tmux or iTerm2 each one appears in its own pane.
 
-```
-/upgrade-to 17
-    │
-    ├─ Spawn @scout with v17 target
-    │   └─ Reads skill files, scans deps, writes report
-    │       └─ Messages @upgrader: "CLEAR" or "BLOCKED"
-    │
-    ├─ @upgrader receives CLEAR
-    │   └─ Runs ng update, applies fixes, writes log
-    │       └─ Messages @builder: "UPGRADE_APPLIED"
-    │
-    ├─ @builder receives UPGRADE_APPLIED
-    │   └─ Builds library → app
-    │       ├─ If fails: calls @fixer → rebuild (up to 3x)
-    │       └─ If passes: runs tests
-    │           └─ Messages @main: "BUILD_PASSED" or "BUILD_FAILED"
-    │
-    └─ Main session receives result
-        ├─ Runs @verifier for GO/NO-GO
-        ├─ If GO: git commit, update state, /compact
-        └─ If NO-GO: show reports, suggest /upgrade-fix
-```
+Requirements and trade-offs:
+- `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`
+- an interactive session
+- several times the tokens of the default pipeline
+- the same GO/NO-GO gate and commit logic afterwards
 
-## Message Passing
+## Context isolation and safety
 
-Agents communicate using Claude Code's `SendMessage` function:
-```
-SendMessage(to: "upgrader", message: { type: "scout_verdict", verdict: "CLEAR" })
-SendMessage(to: "builder", message: { type: "upgrade_status", status: "APPLIED" })
-SendMessage(to: "main", message: { type: "build_result", passed: true })
-```
-
-## Context Isolation
-
-Each agent runs in its own 200K token context, which means:
-- **No shared memory** — agents must communicate via messages
-- **Independent tool access** — each agent has its own tool permissions
-- **Parallel execution** — agents work simultaneously in tmux panes
-- **Resource efficiency** — main session stays clean while agents do heavy work
-
-## Model Selection
-
-By default, agents use the `sonnet` model for cost efficiency:
-- **Sonnet**: Ideal for agents (grep, build, test — mostly mechanical work)
-- **Opus**: Used for main session orchestration (decision-making, planning)
-
-This is configurable in the agent frontmatter's `model` field.
+- Subagents do not see the conversation, only the prompt the orchestrator gives them: FROM, TO, the reference path and the project root.
+- Hooks apply inside subagents too, so the bash and edit guards protect every agent.
+- No agent can edit `upgrade/state.json`. The orchestrator changes it through `scripts/upgrade-state.js`.
