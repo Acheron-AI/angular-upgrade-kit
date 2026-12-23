@@ -6,7 +6,7 @@
 | Requirement | Version |
 |-------------|---------|
 | Node.js | ^10.9.0 |
-| TypeScript | ~3.4.5 |
+| TypeScript | ~3.4.2 (8.2: >=3.4.2 <3.6.0) |
 | RxJS | ^6.4.0 |
 
 ## ng update Commands
@@ -29,8 +29,8 @@ const routes: Routes = [
   { path: 'admin', loadChildren: () => import('./admin/admin.module').then(m => m.AdminModule) }
 ];
 ```
-- `ng update` schematics auto-migrate this
-- The new syntax enables better IDE support and type checking
+- The string form is deprecated in v8; `ng update` migrates it automatically
+- The update guide requires dynamic imports by v9 (Ivy); the string API itself was removed in v13
 
 ### NEW — Ivy Renderer (Preview — Opt-in)
 - Ivy can be enabled in `tsconfig.app.json`:
@@ -41,46 +41,49 @@ const routes: Routes = [
   }
 }
 ```
-- **DO NOT enable Ivy in v8** for production — it's experimental
-- Wait for v9 where Ivy becomes default
+- Ivy is a preview in v8 — do not enable it for production
+- Ivy becomes the default in v9
 
 ### NEW — Differential Loading
 - CLI automatically builds two bundles: ES2015 (modern) and ES5 (legacy)
 - Reduces bundle size for modern browsers
-- Controlled by `browserslist` file
+- Controlled by the `browserslist` file; opt out by setting `target` back to `es5` in `tsconfig.json`
 
 ### NEW — Web Workers
 ```bash
 ng generate web-worker my-worker
 ```
 
-### CHANGED — `ViewChild` / `ContentChild`
+### CHANGED — `ViewChild` / `ContentChild` static flag
 ```typescript
-// BEFORE (v7) — resolved timing was ambiguous
+// BEFORE (v7) — compiler decided the timing
 @ViewChild('myRef') myRef: ElementRef;
 
-// AFTER (v8) — must specify when to resolve
-@ViewChild('myRef', { static: true }) myRef: ElementRef;   // in ngOnInit
-@ViewChild('myRef', { static: false }) myRef: ElementRef;  // in ngAfterViewInit
+// AFTER (v8) — flag is required
+@ViewChild('myRef', { static: true }) myRef: ElementRef;   // resolved before change detection (available in ngOnInit)
+@ViewChild('myRef', { static: false }) myRef: ElementRef;  // resolved after change detection
 ```
-- `ng update` adds `{ static: false }` to all `@ViewChild` by default
-- Change to `{ static: true }` where needed (when accessed in `ngOnInit`)
+- `ng update` adds the flag automatically; it errs on the side of `static: true` for compatibility, so review each result
+- `@ViewChildren` / `@ContentChildren` are always dynamic and unaffected
 
-### CHANGED — Forms
-- `AbstractControl.parent` is now nullable (may need `!` assertion)
+### REMOVED — `@angular/http`
+- Use `@angular/common/http` (`HttpClient`)
+
+### CHANGED — Sass
+- The CLI uses `sass` (dart-sass) instead of `node-sass`; to keep the old one: `npm install node-sass --save-dev`
 
 ### DEPRECATED — `@angular/platform-webworker`
-- Will be removed in future versions
+- Removed in v11
 
 ### CHANGED — TypeScript
-- Upgrade to TypeScript 3.4
-- `typescript@~3.4.5`
+- TypeScript 3.1/3.2/3.3 no longer supported; use `typescript@~3.4.2`
 
 ## Verification Checklist
 - [ ] No string-based `loadChildren` (use dynamic imports)
 - [ ] All `@ViewChild` / `@ContentChild` have `{ static: true/false }`
-- [ ] Node.js is ^10.9.0 (v8 dropped)
+- [ ] Node.js is ^10.9.0
 - [ ] TypeScript is ~3.4.x
+- [ ] No `@angular/http` imports
 - [ ] `browserslist` file exists for differential loading
 - [ ] App builds: `ng build --prod`
 - [ ] Tests pass: `ng test`

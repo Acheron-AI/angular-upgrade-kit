@@ -5,8 +5,8 @@
 ## Environment Requirements
 | Requirement | Version |
 |-------------|---------|
-| Node.js | ^6.9.5 |
-| TypeScript | ~2.2.2 |
+| Node.js | ^6.9.0 |
+| TypeScript | >=2.1.6 <2.4.0 (4.0–4.1) |
 | RxJS | ^5.0.1 |
 
 ## Upgrade Method
@@ -30,45 +30,34 @@ import { trigger, state, style } from '@angular/core';
 // AFTER (v4) — separate package
 import { trigger, state, style } from '@angular/animations';
 ```
-- Install: `npm install @angular/animations`
-- Add `BrowserAnimationsModule` to root module imports
+- Install `@angular/animations` and import `BrowserAnimationsModule` (from `@angular/platform-browser/animations`) in the root NgModule; without it the app compiles but animations don't activate
+- Imports from `@angular/core` are **deprecated** in v4 (removed in v6)
 
-### CHANGED — Template Syntax
+### DEPRECATED — `<template>` element
 ```html
-<!-- BEFORE (v2) — template attribute -->
+<!-- BEFORE (v2) -->
 <template ngFor let-item [ngForOf]="items">...</template>
 
-<!-- AFTER (v4) — ng-template -->
+<!-- AFTER (v4) -->
 <ng-template ngFor let-item [ngForOf]="items">...</ng-template>
 ```
-- `<template>` deprecated → use `<ng-template>`
-- Angular CLI warnings will show for `<template>` usage
+- `<template>` is deprecated in v4 (disabled by default in v5, removed in v6)
 
-### CHANGED — Lifecycle Hooks
-- `ngOnInit`, `ngOnDestroy`, etc. now require explicit interface implementation
-```typescript
-// Recommended (v4+)
-export class MyComponent implements OnInit, OnDestroy {
-  ngOnInit() { }
-  ngOnDestroy() { }
-}
-```
+### CHANGED — Lifecycle hooks are interfaces
+- Code that uses `extends OnInit` (instead of `implements OnInit`) no longer compiles
 
 ### NEW — `*ngIf; else` Syntax
 ```html
-<!-- NEW in v4 -->
 <div *ngIf="condition; else elseBlock">Content</div>
 <ng-template #elseBlock>Else content</ng-template>
 ```
 
-### CHANGED — Router
-- `RouterModule.forRoot()` now takes an optional `ExtraOptions` parameter
-- `CanDeactivate` interface changed
+### CHANGED — Polyfill / TypeScript requirements
+- `@angular/core` uses `WeakMap`; include a polyfill for browsers without it
+- A definition of `Iterable<T>` is required: add `"es2015.iterable"` to `lib` in tsconfig.json
+- Angular 4 supports only TypeScript 2.1+ (no TS 1.8)
 
-### CHANGED — Forms
-- `Validators.required` now considers empty strings as invalid (for strict mode)
-
-### REMOVED — `OpaqueToken`
+### DEPRECATED — `OpaqueToken`
 ```typescript
 // BEFORE
 import { OpaqueToken } from '@angular/core';
@@ -78,11 +67,16 @@ const MY_TOKEN = new OpaqueToken('description');
 import { InjectionToken } from '@angular/core';
 const MY_TOKEN = new InjectionToken<string>('description');
 ```
+- Deprecated in v4; removed in v5. Migrate now.
+
+### DEPRECATED — `Renderer`
+- `Renderer` is deprecated in favor of `Renderer2` (still usable in v4)
 
 ## Verification Checklist
 - [ ] No `import { ... } from '@angular/core'` for animation APIs
 - [ ] No `<template>` tags (use `<ng-template>`)
-- [ ] No `OpaqueToken` usage (use `InjectionToken`)
-- [ ] `BrowserAnimationsModule` imported in root module
+- [ ] No `OpaqueToken` usage (use `InjectionToken`; removed in v5)
+- [ ] `BrowserAnimationsModule` imported in root module (if animations are used)
+- [ ] `WeakMap` polyfill present for older browsers
 - [ ] App compiles: `npm run build` or `ng build` (if CLI installed)
 - [ ] App runs: `npm start` or `ng serve`

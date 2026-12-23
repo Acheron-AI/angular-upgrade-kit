@@ -6,9 +6,9 @@
 ## Environment Requirements
 | Requirement | Version |
 |-------------|---------|
-| Node.js | ^10.13.0 / ^12.11.1 |
-| TypeScript | 3.6.5–3.7.7 |
-| RxJS | ^6.5.0 |
+| Node.js | ^10.13.0 \|\| ^12.11.0 |
+| TypeScript | >=3.6.0 <3.8.0 (9.1: <3.9.0) |
+| RxJS | ^6.5.3 |
 
 ## ng update Commands
 ```bash
@@ -31,7 +31,7 @@ ng update @angular/cdk@9 @angular/material@9  # if using Material
 ```
 - **Benefits**: Smaller bundles, faster builds, better debugging, improved stack traces
 - **Risk**: Some third-party libraries may not be Ivy-compatible yet
-- `ngcc` (Angular Compatibility Compiler) runs automatically to convert View Engine libraries
+- `ngcc` (Angular Compatibility Compiler) converts View Engine libraries for Ivy; the CLI runs it during builds
 
 ### CHANGED — AOT Compilation Default
 - AOT is now **enabled by default** for `ng build`, `ng test`, and `ng serve`
@@ -46,43 +46,53 @@ const service = TestBed.get(MyService);
 // AFTER (v9)
 const service = TestBed.inject(MyService);
 ```
-- `TestBed.get()` still works but is deprecated
+- `TestBed.get()` still works but is deprecated; `TestBed.inject()` is type-safe
 
 ### CHANGED — `@ViewChild` Static Resolution
-- In v8, `{ static: false }` was the default (auto-added by migration)
-- In v9, `{ static: false }` is the default so it can be **removed**
+- In v9 the `static` flag became optional and defaults to `false`; the v9 migration removes redundant `{ static: false }`
+- Keep `{ static: true }` where needed
 ```typescript
 // v8 (explicit)
 @ViewChild('ref', { static: false }) ref: ElementRef;
 
-// v9 (simplified — static: false is default)
+// v9 (simplified — static: false is the default)
 @ViewChild('ref') ref: ElementRef;
 ```
 
 ### CHANGED — Lazy Loading
-- `loadChildren` with string syntax fully removed
-- Must use dynamic import: `loadChildren: () => import('...').then(m => m.Module)`
+- The update guide requires dynamic imports (string `loadChildren` deprecated in v8, migrated by `ng update`); the string API itself was removed in v13
+- Use: `loadChildren: () => import('...').then(m => m.Module)`
 
 ### CHANGED — Angular Forms
-- `<input type="number">` now listens to `input` event instead of `change`
+- `<ngForm>` can no longer be used as an element selector; use `<ng-form>`
+- `FormsModule.withConfig` and `NgFormSelectorWarning` removed
+
+### CHANGED — Removed core APIs and Hammer
+- `Renderer`, `RenderComponentType`, `RootRenderer` removed (use `Renderer2`, `RendererType2`, `RendererFactory2`)
+- `versionedFiles` removed from `ngsw-config.json` (use `files`)
+- With Ivy, Hammer providers are no longer included by default; import `HammerModule` in the root module if you use it
+- `tslib` is now a peerDependency (non-CLI users must install it)
 
 ### CHANGED — i18n with Ivy
-- New localization package: `@angular/localize`
+- Apps using Angular i18n need `@angular/localize` (global `$localize`)
 ```bash
 ng add @angular/localize
 ```
 
-### CHANGED — TypeScript Configuration
-- `tsconfig.json` now uses `"module": "esnext"` for Ivy
+### CHANGED — TypeScript
+- TypeScript 3.4 and 3.5 no longer supported; use 3.6 or 3.7
+- `tsconfig.app.json` now limits compiled files; add files such as `typings.d.ts` manually if needed
 
-### DEPRECATED — `entryComponents`
-- With Ivy, `entryComponents` is no longer needed (lazy/dynamic components work automatically)
-- Still allowed in v9 but unnecessary
+### CHANGED — `entryComponents`
+- With Ivy, `entryComponents` and `ANALYZE_FOR_ENTRY_COMPONENTS` are no longer required in applications (keep them in libraries consumed by View Engine apps)
+
+### CHANGED — `ModuleWithProviders`
+- Library authors: methods like `forRoot()` must specify the generic type (`ModuleWithProviders<MyModule>`); becomes mandatory in v10
 
 ## Verification Checklist
 - [ ] Ivy is enabled (no `"enableIvy": false` in tsconfig)
 - [ ] AOT compilation works for `ng build` (not just `--prod`)
-- [ ] No string-based `loadChildren` (migration should have fixed in v8)
+- [ ] No string-based `loadChildren` (migrated by `ng update`)
 - [ ] No `TestBed.get()` (use `TestBed.inject()`)
 - [ ] Third-party libraries work with Ivy (check ngcc output)
 - [ ] App builds: `ng build`
