@@ -1,58 +1,55 @@
+#!/usr/bin/env node
 // hooks/pre-bash-guard.js — Angular Upgrade Kit
-// Blocks dangerous commands during upgrade sessions
-const fs = require('fs');
+// PreToolUse(Bash): blocks destructive commands during upgrades, warns on risky ones,
+// and appends every command to upgrade/logs/session-audit.jsonl.
+'use strict';
+const { readInput, inProject, appendJsonl, addContext, block } = require('./lib/io');
 
-let input = {};
-try {
-  input = JSON.parse(fs.readFileSync('/dev/stdin', 'utf8'));
-} catch(e) {
-  // Windows fallback: try reading from process.stdin
-  try {
-    const chunks = [];
-    const fd = fs.openSync(0, 'r');
-    const buf = Buffer.alloc(4096);
-    let bytesRead;
-    while ((bytesRead = fs.readSync(fd, buf, 0, buf.length)) > 0) {
-      chunks.push(buf.slice(0, bytesRead));
-    }
-    input = JSON.parse(Buffer.concat(chunks).toString('utf8'));
-  } catch(e2) {}
-}
+const input = readInput();
+const cmd = (input.tool_input && input.tool_input.command) || '';
 
-const cmd = input.tool_input?.command || '';
-
-// Blocked patterns — exit 2 to STOP Claude
+// Hard blocks — exit 2, reason is shown to Claude.
+// rm -rf is allowed only for regenerable directories.
+const SAFE_RM = /^(?:\.\/)?(?:node_modules|dist|tmp|coverage|\.angular(?:\/cache)?|out-tsc|upgrade\/(?:logs|reports)(?:\/[\w.-]+)?)\/?$/;
 const blocked = [
-  { pattern: /rm\s+-rf\s+(?!upgrade\/|dist\/)/, reason: 'rm -rf blocked — use specific file/directory deletion' },
-  { pattern: /git reset --hard/, reason: 'git reset --hard blocked — creates unrecoverable state during upgrades' },
-  { pattern: /git push.*--force/, reason: 'force push blocked — migration branches are immutable' },
-  { pattern: /node_modules\/.*\.ts/, reason: 'Never edit node_modules directly' }
+  {
+    test: (c) => {
+      const m = c.match(/\brm\s+(?:-[a-zA-Z]*r[a-zA-Z]*f[a-zA-Z]*|-[a-zA-Z]*f[a-zA-Z]*r[a-zA-Z]*)\s+([^;&|]+)/);
+      if (!m) return false;
+      return m[1].trim().split(/\s+/).some((t) => !SAFE_RM.test(t.replace(/['"]/g, '')));
+    },
+    reason: 'rm -rf is only allowed on regenerable folders (node_modules, dist, .angular/cache, coverage, upgrade/logs). Delete specific files instead.'
+  },
+  { test: (c) => /\bgit\s+reset\s+--hard\b/.test(c), reason: 'git reset --hard is blocked during upgrades — it discards work unrecoverably. Use `git stash` or `git restore <file>`.' },
+  { test: (c) => /\bgit\s+push\b.*(?:--force(?!-with-lease)|\s-f\b)/.test(c), reason: 'Force push is blocked — upgrade branches are append-only.' },
+  { test: (c) => /\bgit\s+clean\s+-[a-zA-Z]*f/.test(c), reason: 'git clean -f is blocked — it deletes untracked files (reports, plans) unrecoverably.' },
+  { test: (c) => /(?:>|tee\s+|sed\s+-i[^|]*\s)\S*node_modules\//.test(c), reason: 'Never edit node_modules directly — fix the dependency version instead.' }
 ];
 
-for (const { pattern, reason } of blocked) {
-  if (pattern.test(cmd)) {
-    process.stderr.write(`BLOCKED: ${reason}\nCommand was: ${cmd}`);
-    process.exit(2);
+for (const rule of blocked) {
+  if (rule.test(cmd)) {
+    block(`BLOCKED by angular-upgrade-kit: ${rule.reason}\nCommand: ${cmd.slice(0, 300)}`);
   }
 }
 
-// Warn on uncontrolled npm install (exit 1 = warn, not block)
-if (/npm install\s+(?!.*--save-dev)/.test(cmd) && !/ng update|npx/.test(cmd)) {
-  process.stderr.write(
-    `WARNING: Uncontrolled npm install detected.\n` +
-    `During upgrades, prefer 'npm install --save-dev' or use 'ng update'.\n` +
-    `Command was: ${cmd}`
-  );
-  // Exit 1 = warn Claude but allow
-  // Change to process.exit(2) if you want to hard-block
+appendJsonl(inProject(input, 'upgrade', 'logs', 'session-audit.jsonl'), {
+  ts: new Date().toISOString(),
+  cmd: cmd.slice(0, 300)
+});
+
+// Soft warnings — allowed, but Claude gets a note next to the tool result.
+const warnings = [];
+if (/\bnpm\s+(?:install|i)\s+(?!-D\b|--save-dev\b)[@\w]/.test(cmd) && !/\bng\s+update\b/.test(cmd)) {
+  warnings.push('Adding a runtime dependency during an upgrade step. Prefer `ng update <pkg>` so migrations run, and keep unrelated dependency changes out of the upgrade commit.');
+}
+if (/\bng\s+(?:build|test)\b/.test(cmd) && /\|\s*tee\b/.test(cmd)) {
+  warnings.push('Piping ng build/test through `tee` hides the exit code and floods context. Redirect instead: `ng build ... > upgrade/logs/build-app.log 2>&1`, then grep/tail the log.');
+}
+if (/--legacy-peer-deps/.test(cmd)) {
+  warnings.push('--legacy-peer-deps can hide real incompatibilities. Record why it is needed in the step report.');
 }
 
-// Log allowed commands for audit trail
-try {
-  const logDir = 'logs';
-  if (!fs.existsSync(logDir)) fs.mkdirSync(logDir, { recursive: true });
-  const log = { ts: new Date().toISOString(), cmd: cmd.slice(0, 200) };
-  fs.appendFileSync(`${logDir}/session-audit.jsonl`, JSON.stringify(log) + '\n');
-} catch(e) {}
-
+if (warnings.length) {
+  addContext('PreToolUse', 'angular-upgrade-kit: ' + warnings.join(' '));
+}
 process.exit(0);

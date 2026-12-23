@@ -8,8 +8,12 @@ on:
 
 jobs:
   validate:
-    name: Validate JSON & Hooks
-    runs-on: ubuntu-latest
+    name: Structure, hooks & tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
 
     steps:
       - name: Checkout
@@ -18,53 +22,34 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
 
-      - name: Validate JSON files
+      - name: Check hook and script syntax
+        shell: bash
         run: |
-          echo "Validating JSON files..."
-          for f in .claude-plugin/plugin.json .claude-plugin/marketplace.json mcp.json settings.json schemas/upgrade-state.schema.json examples/sample-upgrade-state.json; do
-            echo "  ✓ $f"
-            node -e "JSON.parse(require('fs').readFileSync('$f','utf8'))"
+          for f in hooks/*.js hooks/lib/*.js scripts/*.js; do
+            node --check "$f" && echo "  ✓ $f"
           done
-          echo "All JSON files are valid."
 
-      - name: Check hook syntax
-        run: |
-          echo "Checking hook syntax..."
-          for f in hooks/*.js; do
-            echo "  ✓ $f"
-            node --check "$f"
-          done
-          echo "All hooks pass syntax check."
+      - name: Validate plugin structure (JSON, frontmatter, links, MCP)
+        run: node scripts/validate-plugin.js
 
-      - name: Verify plugin structure
+      - name: Run hook tests
+        run: node --test tests/hooks.test.js
+
+      - name: Verify required files
+        shell: bash
         run: |
-          echo "Verifying plugin structure..."
-          # Check required directories exist
-          for dir in agents commands hooks skills schemas scripts docs examples; do
-            if [ ! -d "$dir" ]; then
-              echo "  ✗ Missing directory: $dir"
-              exit 1
-            fi
-            echo "  ✓ $dir/"
-          done
-          # Check required files exist
-          for f in README.md LICENSE CONTRIBUTING.md SECURITY.md CHANGELOG.md .claude-plugin/plugin.json; do
-            if [ ! -f "$f" ]; then
-              echo "  ✗ Missing file: $f"
-              exit 1
-            fi
+          for f in README.md LICENSE CONTRIBUTING.md SECURITY.md CHANGELOG.md \
+                   .claude-plugin/plugin.json .claude-plugin/marketplace.json hooks/hooks.json .mcp.json; do
+            [ -f "$f" ] || { echo "  ✗ Missing: $f"; exit 1; }
             echo "  ✓ $f"
           done
-          echo "Plugin structure is valid."
 
-      - name: Count components
+      - name: Component summary
+        shell: bash
         run: |
-          echo "=== Plugin Component Summary ==="
-          echo "Agents:     $(ls agents/*.md 2>/dev/null | wc -l)"
-          echo "Commands:   $(ls commands/*.md 2>/dev/null | wc -l)"
-          echo "Hooks:      $(ls hooks/*.js 2>/dev/null | wc -l)"
-          echo "Skills:     $(ls -d skills/*/ 2>/dev/null | wc -l)"
-          echo "References: $(ls skills/angular-upgrade-kit/references/*.md 2>/dev/null | wc -l)"
-          echo "Docs:       $(ls docs/*.md 2>/dev/null | wc -l)"
+          echo "Agents:     $(ls agents/*.md | wc -l)"
+          echo "Skills:     $(ls -d skills/*/ | wc -l)"
+          echo "References: $(ls skills/angular-upgrade-kit/references/*.md | wc -l)"
+          echo "Hooks:      $(ls hooks/*.js | wc -l)"
