@@ -9,13 +9,8 @@
     {
       "name": "angular-upgrade-kit",
       "description": "Upgrade Angular apps one major at a time (v2→v22) with a token-lean subagent pipeline, step references and safety hooks.",
-      "source": {
-        "source": "git-subdir",
-        "url": "https://github.com/Acheron-AI/angular-upgrade-kit.git",
-        "path": ".",
-        "ref": "main"
-      },
-      "version": "2.0.1"
+      "source": "./",
+      "version": "2.0.2"
     }
   ]
 }

@@ -1,7 +1,7 @@
 {
   "name": "angular-upgrade-kit",
   "displayName": "Angular Upgrade Kit",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "description": "Subagent pipeline for upgrading Angular apps one major at a time (v2 to v22). 8 agents with right-sized models (haiku/sonnet/opus), 19 step references sourced from official changelogs, deterministic safety hooks, and the Angular CLI MCP server.",
   "author": {
     "name": "Tenshkumar K",
