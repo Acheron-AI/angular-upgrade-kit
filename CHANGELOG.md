@@ -27,6 +27,7 @@ Angular 22 support, a plugin layout that current Claude Code actually loads, and
   - opus: fixer
 - A verdict-line contract for every agent.
 - `post-edit-guard` hook, which flags newly added `@ts-ignore` / `as any`.
+- Plugin icon (`.claude-plugin/icon.png`) and a new README banner.
 
 ### Fixed
 - **Hooks were never loaded.** They were in a root `settings.json`, written as plain strings, and used the non-existent events `SessionStop` and `SubagentSpawn`. They now use `hooks/hooks.json` with `SessionEnd`, `SubagentStart`/`SubagentStop` and `PostToolUseFailure`.
@@ -37,13 +38,16 @@ Angular 22 support, a plugin layout that current Claude Code actually loads, and
 - **The scout could not write its report or check peer dependencies**, and it read a reference file path that does not exist.
 - **Blockers could never be cleared**, because `state.json` edits are blocked. They are now cleared with `resolve-blockers`.
 - The edit guard missed Windows paths. A PowerShell notification interpolated command text, and SessionEnd ran slow work over its 1.5 s budget.
-- **Reference content:**
+- **Reference content:** every reference from v2→v4 to v20→v21 was audited against the official Angular, Angular CLI and Angular Material changelogs and the update guide. Wrong removed-vs-deprecated claims, invented APIs and commands, and changes listed under the wrong version were corrected or deleted, and missing breaking changes were added. Examples:
   - v19→v20 wrongly said Karma, View Engine and `@angular/upgrade` were removed.
   - v20→v21 gave the wrong TypeScript range and used a non-existent `karma-to-vitest` schematic and an invented Signal Forms API.
   - Class-based guards were marked "removed".
   - `ComponentFactoryResolver` was listed as removed in v15; it was removed in v22.
   - RxJS 7 was called "mandatory" for v14.
-  - Client-specific counts and stale status headers were removed.
+  - `@angular/http` was called removed in v6 (deprecated in v5, removed in v8). Protractor and `@angular/flex-layout` were called removed in v15 (Protractor support ended in v19; flex-layout is unmaintained, not removed).
+  - RxJS 7 was called required for v17 (v17 still accepts RxJS 6.5.3+).
+  - Invented content such as `npx rxjs-tslint-rules --fix`, "partial compilation" in v11 and Material signal APIs in v19.
+  - Client-specific code, counts and stale status headers were removed.
 
 ### Token efficiency
 - Hooks are silent outside Angular projects, and the session context is at most 10 lines.

@@ -1,5 +1,4 @@
 <p align="center">
-  <!-- Replace with your generated banner image -->
   <img src="docs/assets/banner.png" alt="Angular Upgrade Kit Banner" width="100%" />
 </p>
 
